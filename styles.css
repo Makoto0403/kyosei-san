@@ -1,0 +1,615 @@
+/* =========================================================
+   強制さん — styles.css（Phase 1）
+   モバイルファースト。320px〜PCまで。外部フォント・外部画像なし。
+   ========================================================= */
+
+:root {
+  --c-bg: #fff8ef;
+  --c-surface: #ffffff;
+  --c-surface-muted: #fbf1e4;
+  --c-text: #2b2118;
+  --c-text-sub: #5c4d40;
+  --c-border: #e5d6c3;
+  --c-primary: #b5480f;        /* 白文字とのコントラスト 4.5:1 以上 */
+  --c-primary-hover: #943a0b;
+  --c-primary-soft: #ffe6d3;
+  --c-free: #1f6b45;           /* 「欠席自由」用の緑 */
+  --c-free-bg: #e6f5ec;
+  --c-warn: #8a4b00;
+  --c-warn-bg: #fff2d6;
+  --c-info-bg: #eef3fb;
+  --c-info: #2a4a7a;
+  --c-focus: #1a5fd0;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(60, 40, 20, 0.06), 0 4px 12px rgba(60, 40, 20, 0.05);
+
+  --font: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+h1, h2, p, ul, dl, dd {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.35;
+}
+
+h2 {
+  font-size: 1.1rem;
+  line-height: 1.4;
+  margin-bottom: 0.6rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- フォーカス表示 ---------- */
+:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* ---------- レイアウト ---------- */
+.container {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+main.container {
+  padding-top: 20px;
+  padding-bottom: 40px;
+}
+
+.screen > * + * {
+  margin-top: 16px;
+}
+
+/* ---------- ヘッダー・フッター ---------- */
+.site-header {
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.site-header .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+}
+
+.site-title {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 8px 4px;
+  margin-left: -4px;
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--c-primary);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.phase-badge {
+  font-size: 0.75rem;
+  color: var(--c-text-sub);
+  border: 1px dashed var(--c-border);
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+.site-footer {
+  border-top: 1px solid var(--c-border);
+  padding: 20px 0 32px;
+  font-size: 0.85rem;
+  color: var(--c-text-sub);
+  text-align: center;
+}
+
+/* ---------- トップのヒーロー ---------- */
+.hero {
+  text-align: center;
+  padding: 16px 0 4px;
+}
+
+.hero-kicker {
+  display: inline-block;
+  font-size: 0.85rem;
+  color: var(--c-primary);
+  background: var(--c-primary-soft);
+  border-radius: 999px;
+  padding: 2px 12px;
+  margin-bottom: 10px;
+}
+
+.hero h1 {
+  font-size: 2.4rem;
+  letter-spacing: 0.06em;
+}
+
+.hero-lead {
+  margin-top: 8px;
+  color: var(--c-text-sub);
+}
+
+.lead {
+  color: var(--c-text-sub);
+}
+
+/* ---------- カード ---------- */
+.card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  box-shadow: var(--shadow);
+}
+
+.card-muted {
+  background: var(--c-surface-muted);
+  box-shadow: none;
+}
+
+.card > * + * {
+  margin-top: 10px;
+}
+
+.card h2 + * {
+  margin-top: 0;
+}
+
+.list {
+  padding-left: 1.3em;
+}
+
+.list li + li {
+  margin-top: 6px;
+}
+
+/* ---------- お知らせ枠 ---------- */
+.notice {
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  border: 2px solid transparent;
+}
+
+.notice > * + * {
+  margin-top: 4px;
+}
+
+.notice-title {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notice-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  font-size: 0.9em;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.notice-free {
+  background: var(--c-free-bg);
+  border-color: var(--c-free);
+  color: #17402b;
+}
+
+.notice-free .notice-title {
+  color: var(--c-free);
+  font-size: 1.1rem;
+}
+
+.notice-free .notice-icon {
+  background: var(--c-free);
+}
+
+.notice-warn {
+  background: var(--c-warn-bg);
+  border-color: #e3b45c;
+  color: #4a3000;
+}
+
+.notice-warn .notice-title {
+  color: var(--c-warn);
+}
+
+.notice-warn .notice-icon {
+  background: var(--c-warn);
+}
+
+.notice-info {
+  background: var(--c-info-bg);
+  border-color: #b9cbe6;
+  color: var(--c-info);
+}
+
+.phase-note {
+  font-size: 0.85rem;
+  color: var(--c-text-sub);
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(0, 0, 0, 0.025) 6px 12px);
+  border: 1px dashed var(--c-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+}
+
+/* ---------- フォーム ---------- */
+.form > * + * {
+  margin-top: 18px;
+}
+
+.field > label,
+.fieldset > legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="time"] {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px; /* iOS の自動ズーム防止 */
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 1.5px solid #c9b59d;
+  border-radius: var(--radius-sm);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type="text"]:focus-visible,
+input[type="date"]:focus-visible,
+input[type="time"]:focus-visible {
+  border-color: var(--c-focus);
+}
+
+.help {
+  font-size: 0.85rem;
+  color: var(--c-text-sub);
+  margin-top: 4px;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.6;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+
+.tag-required {
+  color: #fff;
+  background: var(--c-primary);
+}
+
+.tag-optional {
+  color: var(--c-text-sub);
+  background: transparent;
+  border: 1px solid #b9a58c;
+}
+
+.fieldset {
+  border: 0;
+  padding: 0;
+  margin-left: 0;
+  margin-right: 0;
+  min-width: 0;
+}
+
+.fieldset legend {
+  padding: 0;
+}
+
+.choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.choice,
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 14px;
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 400;
+}
+
+.choice input,
+.check input {
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--c-primary);
+  cursor: pointer;
+}
+
+.choice:has(input:checked),
+.check:has(input:checked) {
+  border-color: var(--c-primary);
+  background: #fff4eb;
+}
+
+/* ---------- 安全確認 ---------- */
+.safety {
+  border: 2px solid var(--c-primary);
+  padding: 18px 16px;
+}
+
+.safety legend {
+  float: left; /* legend をカード内に収める */
+  width: 100%;
+  font-size: 1.05rem;
+  margin-bottom: 10px;
+}
+
+.safety legend + * {
+  clear: both;
+}
+
+.safety .check + .check {
+  margin-top: 8px;
+}
+
+.status {
+  font-weight: 700;
+  color: var(--c-warn);
+  text-align: center;
+}
+
+.status.is-ready {
+  color: var(--c-free);
+}
+
+/* ---------- 確認内容の表示 ---------- */
+.details > div {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.details > div:first-child {
+  padding-top: 0;
+}
+
+.details > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.details dt {
+  font-size: 0.85rem;
+  color: var(--c-text-sub);
+}
+
+.details dd {
+  font-weight: 700;
+}
+
+/* ---------- 共有URL ---------- */
+.url-box {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace !important;
+  background: var(--c-surface-muted) !important;
+  color: var(--c-text-sub) !important;
+}
+
+/* ---------- 閲覧画面 ---------- */
+.event-hero {
+  text-align: center;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 24px 16px;
+  box-shadow: var(--shadow);
+}
+
+.event-kicker {
+  font-size: 0.85rem;
+  color: var(--c-primary);
+  font-weight: 700;
+}
+
+.event-hero h1 {
+  font-size: 1.9rem;
+  margin-top: 4px;
+}
+
+.event-when {
+  margin-top: 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.event-time {
+  color: var(--c-primary);
+}
+
+.message-card {
+  background: var(--c-primary-soft);
+  border-color: #f2c4a1;
+}
+
+.message-text {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* ---------- ボタン ---------- */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 20px;
+  font: inherit;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.4;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-primary {
+  background: var(--c-primary);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--c-primary-hover);
+}
+
+.btn-secondary {
+  background: var(--c-surface);
+  color: var(--c-primary);
+  border-color: var(--c-primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #fff4eb;
+}
+
+.btn-link {
+  background: none;
+  color: var(--c-primary);
+  text-decoration: underline;
+  min-height: 44px;
+}
+
+.btn:disabled {
+  background: #ece4da;
+  color: #7a6d60;
+  border-color: #d6cabb;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+/* ---------- 広い画面 ---------- */
+@media (min-width: 560px) {
+  .field-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .actions-split {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+  }
+
+  .actions-split .btn {
+    width: auto;
+    flex: 1;
+  }
+
+  .details > div {
+    grid-template-columns: 8.5em 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+}
+
+@media (min-width: 768px) {
+  main.container {
+    padding-top: 32px;
+  }
+
+  .card,
+  .safety {
+    padding: 22px 24px;
+  }
+
+  .hero h1 {
+    font-size: 2.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="強制さん：主催者が日時を決めて共有する、ジョーク版のイベント告知アプリ。欠席は自由です。">
+  <title>強制さん</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!--
+    Phase 1：画面骨格のみ。
+    - 5画面を <section class="screen"> として配置し、app.js で表示を切り替える。
+    - URLのハッシュは画面切替に使わない（将来の共有形式 #data= と衝突させないため）。
+    - 確認・完了・閲覧画面の内容は固定のサンプル表示。
+    - メッセージの画面表示名称は未決定。仮表記箇所には data-label="message" を付けている。
+  -->
+  <header class="site-header">
+    <div class="container">
+      <button type="button" class="site-title" data-goto="screen-top" aria-label="強制さん トップへ戻る">強制さん</button>
+      <span class="phase-badge">Phase 1 画面確認版</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ========== 画面1：トップ ========== -->
+    <section id="screen-top" class="screen" aria-labelledby="h-top">
+      <div class="hero">
+        <p class="hero-kicker">調整しない、ジョーク版イベント告知</p>
+        <h1 id="h-top" tabindex="-1">強制さん</h1>
+        <p class="hero-lead">
+          日時は主催者が決めました。<br>
+          あとは「発令」してURLを送るだけ。
+        </p>
+      </div>
+
+      <div class="notice notice-free" role="note">
+        <p class="notice-title"><span class="notice-icon" aria-hidden="true">✓</span>欠席は自由です</p>
+        <p>「強制」はただの冗談です。参加しなくても、不利益や責めはいっさいありません。</p>
+      </div>
+
+      <div class="card">
+        <h2>どんなアプリ？</h2>
+        <ul class="list">
+          <li>主催者がイベントの日時を決めて、URLで共有します。</li>
+          <li>日程調整・出欠回答・回答の集計はしません。</li>
+          <li>受け取った人はURLを開いて見るだけ。アカウント登録やアプリのインストールは不要です。</li>
+          <li>欠席した人に向けて、ネコ写真やお菓子紹介など、相手が喜ぶ軽いメッセージを定型文から選んで添えられます。</li>
+        </ul>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" data-goto="screen-create">イベントを作成する</button>
+      </div>
+
+      <div class="card card-muted">
+        <h2>利用上の注意</h2>
+        <ul class="list">
+          <li>相手が参加を断っても、不利益を与えないでください。</li>
+          <li>職場などの立場や上下関係を利用して、参加を強要しないでください。</li>
+          <li>名前・住所・電話番号などの個人情報、健康などの機微な情報、パスワードなどの認証情報、秘密情報は入力しないでください。</li>
+          <li>イベント内容はURLに含まれます。URLを知っている人は誰でも内容を見られます。</li>
+          <li>共有したURLは、あとから削除・無効化できません。有効期限もありません。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== 画面2：イベント作成 ========== -->
+    <section id="screen-create" class="screen" aria-labelledby="h-create" hidden>
+      <h1 id="h-create" tabindex="-1">イベントを作成</h1>
+      <p class="lead">日時は主催者が決めてください。調整はしません。</p>
+
+      <div class="notice notice-warn" role="note">
+        <p class="notice-title"><span class="notice-icon" aria-hidden="true">!</span>入力しないでください</p>
+        <p>個人情報（本名・住所・電話番号など）、機微な情報、パスワードなどの認証情報、秘密情報は入力しないでください。入力内容はURLに含まれ、URLを知っている人は誰でも見られます。</p>
+      </div>
+
+      <form class="form" id="event-form" novalidate>
+        <div class="field">
+          <label for="f-title">イベント名 <span class="tag tag-required">必須</span></label>
+          <input type="text" id="f-title" name="title" maxlength="50" required autocomplete="off" aria-describedby="f-title-help">
+          <p class="help" id="f-title-help">50文字以内</p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="f-date">開催日 <span class="tag tag-required">必須</span></label>
+            <input type="date" id="f-date" name="date" required>
+          </div>
+          <div class="field">
+            <label for="f-time">開催時刻 <span class="tag tag-required">必須</span></label>
+            <input type="time" id="f-time" name="time" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-place">場所 <span class="tag tag-optional">任意</span></label>
+          <input type="text" id="f-place" name="place" maxlength="100" autocomplete="off" aria-describedby="f-place-help">
+          <p class="help" id="f-place-help">100文字以内。未入力でもかまいません。</p>
+        </div>
+
+        <div class="field">
+          <label for="f-organizer">主催者名／ニックネーム <span class="tag tag-optional">任意</span></label>
+          <input type="text" id="f-organizer" name="organizer" maxlength="30" autocomplete="off" aria-describedby="f-organizer-help">
+          <p class="help" id="f-organizer-help">30文字以内。未入力でもかまいません（本名ではなくニックネーム推奨）。</p>
+        </div>
+
+        <div class="field">
+          <label for="f-target">対象者 <span class="tag tag-optional">任意</span></label>
+          <input type="text" id="f-target" name="target" maxlength="50" autocomplete="off" aria-describedby="f-target-help">
+          <p class="help" id="f-target-help">50文字以内。例：いつものメンバー</p>
+        </div>
+
+        <fieldset class="field fieldset">
+          <legend><span data-label="message">【名称未定】</span> <span class="tag tag-required">必須</span></legend>
+          <p class="help">欠席した人へのメッセージを、下の定型文から1つ選んでください。自由入力はできません。</p>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="messageId" value="1" checked><span>欠席したら、かわいいネコの写真を送るぞ。</span></label>
+            <label class="choice"><input type="radio" name="messageId" value="2"><span>欠席したら、おすすめのお菓子を紹介するぞ。</span></label>
+            <label class="choice"><input type="radio" name="messageId" value="3"><span>欠席したら、謎の応援メッセージを送るぞ。</span></label>
+            <label class="choice"><input type="radio" name="messageId" value="4"><span>欠席したら、かわいい動物動画をお届けするぞ。</span></label>
+            <label class="choice"><input type="radio" name="messageId" value="5"><span>欠席したら、あなたの幸運を祈る呪文を送るぞ。</span></label>
+            <label class="choice"><input type="radio" name="messageId" value="6"><span>欠席したら、次回会ったときに笑顔で迎えるぞ。</span></label>
+          </div>
+        </fieldset>
+
+        <p class="phase-note">※ Phase 1 では入力チェックは行いません。「次へ」で確認画面（サンプル表示）へ進みます。</p>
+
+        <div class="actions actions-split">
+          <button type="button" class="btn btn-primary" data-goto="screen-confirm">次へ（内容を確認）</button>
+          <button type="button" class="btn btn-secondary" data-goto="screen-top">トップへ戻る</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========== 画面3：発令前確認 ========== -->
+    <section id="screen-confirm" class="screen" aria-labelledby="h-confirm" hidden>
+      <h1 id="h-confirm" tabindex="-1">発令前の確認</h1>
+      <p class="lead">内容と注意事項を確認してください。</p>
+      <p class="phase-note">※ Phase 1 では下記はサンプル表示です（入力内容は反映されません）。</p>
+
+      <div class="card">
+        <h2>イベント内容</h2>
+        <dl class="details">
+          <div><dt>イベント名</dt><dd>忘年会</dd></div>
+          <div><dt>開催日時</dt><dd>2026年12月20日（日） 18:00</dd></div>
+          <div><dt>場所</dt><dd>居酒屋〇〇</dd></div>
+          <div><dt>主催者</dt><dd>幹事</dd></div>
+          <div><dt>対象者</dt><dd>いつものメンバー</dd></div>
+          <div><dt><span data-label="message">【名称未定】</span></dt><dd>欠席したら、かわいいネコの写真を送るぞ。</dd></div>
+        </dl>
+        <p class="help">任意項目が未入力の場合、この画面では「（未入力）」と表示する予定です。</p>
+      </div>
+
+      <div class="card card-muted">
+        <h2>URLについての注意</h2>
+        <ul class="list">
+          <li>URLを知っている人は誰でも、イベント内容を見ることができます。</li>
+          <li>共有したURLは、あとから削除・無効化できません。有効期限もありません。</li>
+          <li>イベント内容はBase64という形式でURLに入りますが、これは<strong>暗号化ではありません</strong>。誰でも元の内容に戻せます。</li>
+          <li>個人情報・機微な情報・認証情報・秘密情報は入れないでください。</li>
+        </ul>
+      </div>
+
+      <fieldset class="card fieldset safety" id="safety-checks">
+        <legend>安全確認（3項目すべて必須）</legend>
+        <label class="check"><input type="checkbox" class="safety-check"><span>相手が参加を断っても不利益を与えない。</span></label>
+        <label class="check"><input type="checkbox" class="safety-check"><span>職場等の立場・権力関係を利用して参加を強要しない。</span></label>
+        <label class="check"><input type="checkbox" class="safety-check"><span>メッセージは相手を傷つけない軽い冗談である。</span></label>
+        <p class="help">この確認は利用ルールの確認であり、法的な免責を保証するものではありません。</p>
+      </fieldset>
+
+      <p class="status" id="safety-status" aria-live="polite">あと3項目の確認が必要です。</p>
+
+      <div class="actions actions-split">
+        <button type="button" class="btn btn-primary" id="btn-issue" data-goto="screen-done" disabled aria-describedby="safety-status">発令する</button>
+        <button type="button" class="btn btn-secondary" data-goto="screen-create">戻って修正する</button>
+      </div>
+    </section>
+
+    <!-- ========== 画面4：発令完了 ========== -->
+    <section id="screen-done" class="screen" aria-labelledby="h-done" hidden>
+      <h1 id="h-done" tabindex="-1">発令しました</h1>
+      <p class="lead">下のURLを送れば、相手はイベントを見られます。</p>
+      <p class="phase-note">※ Phase 1 ではURLは生成されません。表示はサンプルです。</p>
+
+      <div class="card">
+        <h2>共有URL</h2>
+        <label for="share-url" class="visually-hidden">共有URL</label>
+        <input type="text" id="share-url" class="url-box" readonly value="（Phase 3 でここにURLを表示）">
+        <div class="actions actions-split">
+          <button type="button" class="btn btn-secondary" disabled aria-describedby="share-note">URLをコピー</button>
+          <button type="button" class="btn btn-secondary" disabled aria-describedby="share-note">共有メニューを開く</button>
+        </div>
+        <p class="help" id="share-note">コピー・共有は Phase 3 で実装予定です（現在は押せません）。共有メニューは対応ブラウザでのみ表示する予定です。</p>
+      </div>
+
+      <div class="card">
+        <h2>イベント内容</h2>
+        <dl class="details">
+          <div><dt>イベント名</dt><dd>忘年会</dd></div>
+          <div><dt>開催日時</dt><dd>2026年12月20日（日） 18:00</dd></div>
+          <div><dt>場所</dt><dd>居酒屋〇〇</dd></div>
+          <div><dt>主催者</dt><dd>幹事</dd></div>
+          <div><dt>対象者</dt><dd>いつものメンバー</dd></div>
+          <div><dt><span data-label="message">【名称未定】</span></dt><dd>欠席したら、かわいいネコの写真を送るぞ。</dd></div>
+        </dl>
+      </div>
+
+      <div class="notice notice-info" role="note">
+        <p>このURLは削除・無効化できません。内容を変えたい場合は、編集して新しいURLを発令してください（元のURLもそのまま残ります）。</p>
+      </div>
+
+      <div class="actions actions-split">
+        <button type="button" class="btn btn-primary" data-goto="screen-view">イベントを表示する</button>
+        <button type="button" class="btn btn-secondary" data-goto="screen-top">トップへ戻る</button>
+      </div>
+    </section>
+
+    <!-- ========== 画面5：イベント閲覧 ========== -->
+    <section id="screen-view" class="screen" aria-labelledby="h-view" hidden>
+      <p class="phase-note">※ Phase 1 ではサンプル表示です。</p>
+      <div class="event-hero">
+        <p class="event-kicker">イベントが発令されました</p>
+        <h1 id="h-view" tabindex="-1">忘年会</h1>
+        <p class="event-when">2026年12月20日（日） <span class="event-time">18:00</span></p>
+      </div>
+
+      <div class="notice notice-free" role="note">
+        <p class="notice-title"><span class="notice-icon" aria-hidden="true">✓</span>欠席は自由です</p>
+        <p>参加しなくても、不利益や責めはいっさいありません。「強制」はただの冗談です。</p>
+      </div>
+
+      <div class="card">
+        <h2>イベント情報</h2>
+        <dl class="details">
+          <div><dt>場所</dt><dd>居酒屋〇〇</dd></div>
+          <!-- 主催者名が未入力の場合、この行は表示しない（Phase 3で実装） -->
+          <div><dt>主催者</dt><dd>幹事</dd></div>
+          <div><dt>対象者</dt><dd>いつものメンバー</dd></div>
+        </dl>
+      </div>
+
+      <div class="card message-card">
+        <h2><span data-label="message">【名称未定】</span></h2>
+        <p class="message-text">欠席したら、かわいいネコの写真を送るぞ。</p>
+      </div>
+
+      <div class="card card-muted">
+        <h2>主催者の方へ</h2>
+        <p>編集すると新しいURLが発令されます。元のURLは無効にならず、そのまま残ります。</p>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" data-goto="screen-create">このイベントを編集する</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-link" data-goto="screen-top">強制さんについて（トップへ）</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>強制さん — 欠席は自由。不利益なし。ジョークとしてお楽しみください。</p>
+    </div>
+  </footer>
+</body>
+</html>
