@@ -20,6 +20,8 @@
   --c-info-bg: #eef3fb;
   --c-info: #2a4a7a;
   --c-focus: #1a5fd0;
+  --c-error: #b3261e;          /* エラー文字（白背景・淡赤背景で 4.5:1 以上） */
+  --c-error-bg: #fdecea;
 
   --radius: 14px;
   --radius-sm: 10px;
@@ -335,6 +337,51 @@ input[type="time"]:focus-visible {
   font-size: 0.85rem;
   color: var(--c-text-sub);
   margin-top: 4px;
+}
+
+/* ---------- 入力エラー（Phase 2） ---------- */
+.error {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--c-error);
+  margin-top: 6px;
+}
+
+.error::before {
+  content: "⚠ ";
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--c-error);
+  border-width: 2px;
+  background: var(--c-error-bg);
+}
+
+.error-summary {
+  background: var(--c-error-bg);
+  border: 2px solid var(--c-error);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  color: var(--c-error);
+}
+
+.error-summary:focus {
+  outline: none;
+}
+
+.error-summary:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.error-summary-title {
+  font-weight: 700;
+}
+
+.error-summary ul {
+  margin: 6px 0 0;
+  padding-left: 1.3em;
+  color: var(--c-text);
 }
 
 .tag {
