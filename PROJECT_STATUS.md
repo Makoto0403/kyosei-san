@@ -23,9 +23,9 @@
 - UnitPriceChecker／LOSE GAMEとは別構成
 
 ## 4. 現在のPhase
-- 現在のPhase：Phase 2（イベント作成機能）
-- 状態：正式完了（PM正式承認 2026-12-02）。コミットC準備中（未コミット）
-- 次の作業：コミットC（Phase 2実装）作成 → push（ユーザー判断） → Phase 3（PM指示後に着手）
+- 現在のPhase：Phase 3（Firebase導入・イベント保存・共有（イベントID方式））
+- 状態：未着手。PMによる計画・仕様検討および指示待ち
+- 直前のPhase：Phase 2（イベント作成機能）正式完了（PM正式承認 2026-12-02）。コミットC（`bb7cdc2`）作成済み。コミットA・B・CはGitHubのorigin/mainへpush済み
 
 ## 5. 確定事項・合意済み方針
 - アプリ名：強制さん（仮）
@@ -66,13 +66,14 @@
 - Phase 1：画面骨格作成・PMレビュー承認・iPhone実機確認・初回コミット／push（`952dcf9`）
 - Phase 2：初期指示書受領、実装計画（改訂版）PM承認
 - 方針変更（2026-12-02 PM決定）：出欠回答の追加、Firebase採用、イベントID方式、Phase 2〜6への再編
-- コミットA：Phase 2初期指示書（`e8dcc88`、未push）
-- コミットB：基本仕様書0.4・PROJECT_STATUS（`df9c9fb`、未push）
+- コミットA：Phase 2初期指示書（`e8dcc88`、push済み）
+- コミットB：基本仕様書0.4・PROJECT_STATUS（`df9c9fb`、push済み）
 - Phase 2：実装・ブラウザ自動テスト（59/59合格）・iPhone実機確認（2026-12-02、12/12合格）・ソースコード確認（重大な問題なし）・PM正式承認（2026-12-02）
+- コミットC：Phase 2実装（`bb7cdc2`、push済み）
+- コミットA・B・CのGitHub（origin/main）へのpush（2026-12-03）
 
 ### 残件
-- コミットC（Phase 2実装）の作成
-- コミットA・B・Cのpush
+- Phase 3：未着手。PMの計画・指示待ち
 - メッセージ表示名称：保留。画面上は仮表記「【名称未定】」。data-label="message" で差し替え可能
 - 要決定事項（基本仕様書 §16 参照）：Firebase SDK読み込み方式、共有URLの正確な形式、回答者名の扱い、回答者の識別・二重集計防止、削除・失効・有効期限、主催者ログインの方式（導入はイベント保存機能より前または同時に決定済み） など
 
@@ -117,4 +118,5 @@
   - iPhone実機確認：完了（2026-12-02、iPhone Safariで12項目確認、12/12合格）
   - ソースコード確認：重大な問題なし
   - PMレビュー：正式承認（2026-12-02）
-  - コミット・push：コミットC準備中（未コミット・未push）
+  - コミットC：作成済み（`bb7cdc2`「Complete Phase 2 event creation (validation, screen reflection, edit restore)」）
+  - push：完了（2026-12-03、コミットA・B・CをGitHubのorigin/mainへpush。`952dcf9..bb7cdc2`）。push後、mainとorigin/mainは同期済み、作業ツリーはclean
