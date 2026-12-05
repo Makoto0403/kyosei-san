@@ -6,21 +6,27 @@
   <meta name="description" content="強制さん：主催者が日時を決めて共有する、ジョーク版のイベント告知アプリ。欠席は自由です。">
   <title>強制さん</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <!--
-    Phase 2：イベント作成機能（入力検証・画面間の反映・編集時の復元）。
-    - 5画面を <section class="screen"> として配置し、app.js で表示を切り替える。
-    - URLのハッシュは画面切替に使わない（将来の共有URL形式と衝突させないため。形式はPhase 3で決定）。
-    - 確認・完了・閲覧画面の内容は、data-field / data-row を目印に app.js が入力値から表示する。
-    - イベントデータはページ内のメモリにのみ保持する（保存・URL生成・外部通信はしない）。
+    Phase 3：Firebase 導入・イベント保存・共有（イベントID方式）。
+    - 6画面（トップ／作成／発令前確認／発令完了／閲覧／ログイン）を <section class="screen"> として配置し、app.js で表示を切り替える。
+    - 共有URLは <アプリのURL>#event=<eventId>。閲覧画面以外では hash を削除する（history.replaceState）。
+    - 確認・完了・閲覧画面の内容は、data-field / data-row を目印に app.js が表示する（textContent のみ）。
+    - イベントは Firebase（Cloud Firestore）に保存する。Firebase との通信は firebase-service.js が行う。
     - メッセージの画面表示名称は未決定。仮表記箇所には data-label="message" を付けている。
   -->
   <header class="site-header">
     <div class="container">
       <button type="button" class="site-title" data-goto="screen-top" aria-label="強制さん トップへ戻る">強制さん</button>
-      <span class="phase-badge">Phase 2 開発版</span>
+      <div class="header-right">
+        <div class="account" id="account" hidden>
+          <span class="account-name" id="account-name"></span>
+          <button type="button" class="btn-logout" id="btn-logout">ログアウト</button>
+        </div>
+        <span class="phase-badge">Phase 3 開発版</span>
+      </div>
     </div>
   </header>
 
@@ -46,8 +52,8 @@
         <h2>どんなアプリ？</h2>
         <ul class="list">
           <li>主催者がイベントの日時を決めて、URLで共有します。</li>
-          <li>日程調整・出欠回答・回答の集計はしません。</li>
-          <li>受け取った人はURLを開いて見るだけ。アカウント登録やアプリのインストールは不要です。</li>
+          <li>日程調整はしません。日時は主催者が決めます。</li>
+          <li>受け取った人はURLを開いて見るだけ。ログインやアプリのインストールは不要です（発令する人は Google アカウントでのログインが必要です）。</li>
           <li>欠席した人に向けて、ネコ写真やお菓子紹介など、相手が喜ぶ軽いメッセージを定型文から選んで添えられます。</li>
         </ul>
       </div>
@@ -62,8 +68,8 @@
           <li>相手が参加を断っても、不利益を与えないでください。</li>
           <li>職場などの立場や上下関係を利用して、参加を強要しないでください。</li>
           <li>名前・住所・電話番号などの個人情報、健康などの機微な情報、パスワードなどの認証情報、秘密情報は入力しないでください。</li>
-          <li>イベント内容はURLに含まれます。URLを知っている人は誰でも内容を見られます。</li>
-          <li>共有したURLは、あとから削除・無効化できません。有効期限もありません。</li>
+          <li>イベントの内容は Firebase（Google 提供のサービス）に保存され、URL にはイベントの番号（ID）だけが入ります。URL を知っている人は誰でも、内容と、発令した人の識別番号（Firebase UID）を見られますが、編集はできません。</li>
+          <li>発令したイベントは、現時点ではあとから削除・無効化できません。有効期限もありません。</li>
         </ul>
       </div>
     </section>
@@ -75,7 +81,7 @@
 
       <div class="notice notice-warn" role="note">
         <p class="notice-title"><span class="notice-icon" aria-hidden="true">!</span>入力しないでください</p>
-        <p>個人情報（本名・住所・電話番号など）、機微な情報、パスワードなどの認証情報、秘密情報は入力しないでください。入力内容はURLに含まれ、URLを知っている人は誰でも見られます。</p>
+        <p>個人情報（本名・住所・電話番号など）、機微な情報、パスワードなどの認証情報、秘密情報は入力しないでください。入力内容は Firebase に保存され、URL を知っている人は誰でも見られます。</p>
       </div>
 
       <form class="form" id="event-form" novalidate>
@@ -161,11 +167,12 @@
       </div>
 
       <div class="card card-muted">
-        <h2>URLについての注意</h2>
+        <h2>保存と共有URLについて</h2>
         <ul class="list">
-          <li>URLを知っている人は誰でも、イベント内容を見ることができます。</li>
-          <li>共有したURLは、あとから削除・無効化できません。有効期限もありません。</li>
-          <li>イベント内容はBase64という形式でURLに入りますが、これは<strong>暗号化ではありません</strong>。誰でも元の内容に戻せます。</li>
+          <li>URL を知っている人は誰でも、イベントの内容を見ることができます。</li>
+          <li>イベントの内容は Firebase（Google 提供のサービス）の Firestore に保存されます。保存するのは、上の内容と、発令した人を識別する番号（Firebase UID）です。メールアドレス・表示名・写真は保存しません。</li>
+          <li>識別番号（Firebase UID）も、URL を知っている人がデータとして取得できます（画面には表示しません）。</li>
+          <li>現時点では、発令したイベントを削除・無効化できません。有効期限もありません。</li>
           <li>個人情報・機微な情報・認証情報・秘密情報は入れないでください。</li>
         </ul>
       </div>
@@ -180,9 +187,11 @@
 
       <p class="status" id="safety-status" aria-live="polite">あと3項目の確認が必要です。</p>
 
+      <div class="op-status" id="confirm-status" aria-live="polite" hidden></div>
+
       <div class="actions actions-split">
-        <button type="button" class="btn btn-primary" id="btn-issue" data-goto="screen-done" disabled aria-describedby="safety-status">発令する</button>
-        <button type="button" class="btn btn-secondary" data-goto="screen-create">戻って修正する</button>
+        <button type="button" class="btn btn-primary" id="btn-issue" disabled aria-describedby="safety-status">発令する</button>
+        <button type="button" class="btn btn-secondary" id="btn-back-to-create" data-goto="screen-create">戻って修正する</button>
       </div>
     </section>
 
@@ -190,17 +199,20 @@
     <section id="screen-done" class="screen" aria-labelledby="h-done" hidden>
       <h1 id="h-done" tabindex="-1">発令しました</h1>
       <p class="lead">下のURLを送れば、相手はイベントを見られます。</p>
-      <p class="phase-note">※ 共有URLの生成は Phase 3 で実装予定です。</p>
+
+      <div class="notice notice-info" id="done-owner-note" role="note" hidden>
+        <p>このイベントの発令者（所有者）は、最初に発令を始めた Google アカウントです。現在ログイン中のアカウントは所有者ではないため、このイベントを編集できません。</p>
+      </div>
 
       <div class="card">
         <h2>共有URL</h2>
         <label for="share-url" class="visually-hidden">共有URL</label>
-        <input type="text" id="share-url" class="url-box" readonly value="（Phase 3 でここにURLを表示）">
+        <input type="text" id="share-url" class="url-box" readonly value="">
         <div class="actions actions-split">
-          <button type="button" class="btn btn-secondary" disabled aria-describedby="share-note">URLをコピー</button>
-          <button type="button" class="btn btn-secondary" disabled aria-describedby="share-note">共有メニューを開く</button>
+          <button type="button" class="btn btn-secondary" id="btn-copy">URLをコピー</button>
+          <button type="button" class="btn btn-secondary" id="btn-share" hidden>共有メニューを開く</button>
         </div>
-        <p class="help" id="share-note">コピー・共有は Phase 3 で実装予定です（現在は押せません）。共有メニューは対応ブラウザでのみ表示する予定です。</p>
+        <div class="op-status" id="done-status" aria-live="polite" hidden></div>
       </div>
 
       <div class="card">
@@ -216,52 +228,77 @@
       </div>
 
       <div class="notice notice-info" role="note">
-        <p>このURLは削除・無効化できません。内容を変えたい場合は、編集して新しいURLを発令してください（元のURLもそのまま残ります）。</p>
+        <p>現時点ではこのURLを削除・無効化できません。内容を変えたいときは、閲覧画面の「このイベントを編集する」から編集できます（URLは変わりません）。</p>
       </div>
 
       <div class="actions actions-split">
-        <button type="button" class="btn btn-primary" data-goto="screen-view">イベントを表示する</button>
+        <button type="button" class="btn btn-primary" id="btn-show-event">イベントを表示する</button>
         <button type="button" class="btn btn-secondary" data-goto="screen-top">トップへ戻る</button>
       </div>
     </section>
 
     <!-- ========== 画面5：イベント閲覧 ========== -->
     <section id="screen-view" class="screen" aria-labelledby="h-view" hidden>
-      <div class="event-hero">
-        <p class="event-kicker">イベントが発令されました</p>
-        <h1 id="h-view" tabindex="-1" data-field="title"></h1>
-        <p class="event-when"><span data-field="date"></span> <span class="event-time" data-field="time"></span></p>
-      </div>
+      <div class="op-status" id="view-status" aria-live="polite" hidden></div>
 
-      <div class="notice notice-free" role="note">
-        <p class="notice-title"><span class="notice-icon" aria-hidden="true">✓</span>欠席は自由です</p>
-        <p>参加しなくても、不利益や責めはいっさいありません。「強制」はただの冗談です。</p>
-      </div>
+      <div id="view-content">
+        <div class="event-hero">
+          <p class="event-kicker">イベントが発令されました</p>
+          <h1 id="h-view" tabindex="-1" data-field="title"></h1>
+          <p class="event-when"><span data-field="date"></span> <span class="event-time" data-field="time"></span></p>
+        </div>
 
-      <div class="card">
-        <h2>イベント情報</h2>
-        <dl class="details">
-          <div data-row="place"><dt>場所</dt><dd data-field="place"></dd></div>
-          <div data-row="organizer"><dt>主催者</dt><dd data-field="organizer"></dd></div>
-          <div data-row="target"><dt>対象者</dt><dd data-field="target"></dd></div>
-        </dl>
-      </div>
+        <div class="notice notice-free" role="note">
+          <p class="notice-title"><span class="notice-icon" aria-hidden="true">✓</span>欠席は自由です</p>
+          <p>参加しなくても、不利益や責めはいっさいありません。「強制」はただの冗談です。</p>
+        </div>
 
-      <div class="card message-card">
-        <h2><span data-label="message">【名称未定】</span></h2>
-        <p class="message-text" data-field="message"></p>
-      </div>
+        <div class="card">
+          <h2>イベント情報</h2>
+          <dl class="details">
+            <div data-row="place"><dt>場所</dt><dd data-field="place"></dd></div>
+            <div data-row="organizer"><dt>主催者</dt><dd data-field="organizer"></dd></div>
+            <div data-row="target"><dt>対象者</dt><dd data-field="target"></dd></div>
+          </dl>
+        </div>
 
-      <div class="card card-muted">
-        <h2>主催者の方へ</h2>
-        <p>編集すると新しいURLが発令されます。元のURLは無効にならず、そのまま残ります。</p>
-        <div class="actions">
-          <button type="button" class="btn btn-secondary" id="btn-edit">このイベントを編集する</button>
+        <div class="card message-card">
+          <h2><span data-label="message">【名称未定】</span></h2>
+          <p class="message-text" data-field="message"></p>
+        </div>
+
+        <div class="card card-muted" id="owner-card" hidden>
+          <h2>主催者の方へ</h2>
+          <p>編集しても URL は変わりません。このカードは、発令した本人がログインしているときだけ表示されます。</p>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary" id="btn-edit">このイベントを編集する</button>
+          </div>
         </div>
       </div>
 
       <div class="actions">
         <button type="button" class="btn btn-link" data-goto="screen-top">強制さんについて（トップへ）</button>
+      </div>
+    </section>
+
+    <!-- ========== 画面6：ログイン ========== -->
+    <section id="screen-login" class="screen" aria-labelledby="h-login" hidden>
+      <h1 id="h-login" tabindex="-1">発令にはログインが必要です</h1>
+
+      <div class="card">
+        <ul class="list">
+          <li>イベントを発令するには、Googleアカウントでのログインが必要です。イベントを見るだけならログインは不要です。</li>
+          <li>発令すると、イベントの内容（イベント名・日時・場所・主催者名・対象者・メッセージの番号）と、発令した人を識別する番号（Firebase UID）が、Google が提供する Firebase のデータベース（Firestore）に保存されます。</li>
+          <li>Googleログインで取得した表示名は、画面上部の表示にだけ使います。Firestore のイベントデータには、メールアドレス・表示名・写真を保存しません。</li>
+          <li>共有URLを知っている人は、イベントの内容に加えて、この識別番号（Firebase UID）もデータとして取得できます（画面には表示しません）。識別番号はパスワードではなく、これだけであなたのアカウントにログインしたり、イベントを編集したりすることはできません。</li>
+        </ul>
+      </div>
+
+      <div class="op-status" id="login-status" aria-live="polite" hidden></div>
+
+      <div class="actions actions-split">
+        <button type="button" class="btn btn-primary" id="btn-google-login">Googleでログイン</button>
+        <button type="button" class="btn btn-secondary" id="btn-login-back">確認画面に戻る</button>
       </div>
     </section>
 

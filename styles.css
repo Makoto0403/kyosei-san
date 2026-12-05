@@ -660,3 +660,81 @@ input[aria-invalid="true"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Phase 3：ヘッダーのアカウント表示 ---------- */
+.header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.account-name {
+  font-size: 0.85rem;
+  color: var(--c-text-sub);
+  max-width: 11em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-logout {
+  appearance: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--c-primary);
+  background: var(--c-surface);
+  border: 1px solid var(--c-primary);
+  border-radius: 999px;
+  padding: 4px 12px;
+  min-height: 32px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-logout:hover {
+  background: #fff4eb;
+}
+
+/* ---------- Phase 3：保存・読み込みの状態表示 ---------- */
+.op-status {
+  background: var(--c-info-bg);
+  color: var(--c-info);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.op-status.is-error {
+  background: var(--c-error-bg);
+  color: var(--c-error);
+}
+
+.op-status-text {
+  font-weight: 700;
+}
+
+.op-status-note {
+  margin-top: 4px;
+  font-size: 0.85rem;
+}
+
+.op-status-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#view-content > * + * {
+  margin-top: 16px;
+}
