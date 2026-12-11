@@ -36,13 +36,28 @@
 
     <!-- ========== 画面1：トップ ========== -->
     <section id="screen-top" class="screen" aria-labelledby="h-top">
-      <div class="hero">
-        <p class="hero-kicker">調整しない、ジョーク版イベント告知</p>
-        <h1 id="h-top" tabindex="-1"><img class="hero-logo" src="assets/logo-top.svg" alt="強制さん" width="280" height="86"></h1>
-        <p class="hero-lead">
-          日時は主催者が決めました。<br>
-          あとは「発令」してURLを送るだけ。
-        </p>
+      <!-- 2026-12-11 A案（全日ハンコ）デザイン：ロゴの前に暴君アプリの口上、ロゴの横に「強制決定」のハンコ -->
+      <div class="hero hero-tyrant">
+        <div class="hero-band">
+          <!-- 2026-12-11 r2：口上は帯の青になじむ濃い青の地に、明朝体で重々しく。語のまとまりごとに折り返す -->
+          <p class="hero-kicker"><span>調整をゆるさない、</span><span>一方的に予定を送りつける</span><span>暴君アプリ、</span><span>その名も</span></p>
+          <div class="hero-logo-wrap">
+            <h1 id="h-top" tabindex="-1"><img class="hero-logo" src="assets/logo-top.svg" alt="強制さん" width="280" height="86"></h1>
+            <span class="stamp stamp-hero" role="img" aria-label="強制決定"><span aria-hidden="true">強</span><span aria-hidden="true">制</span><span aria-hidden="true">決</span><span aria-hidden="true">定</span></span>
+          </div>
+        </div>
+        <div class="hero-body">
+          <p class="hero-lead">
+            日時は主催者が<strong>独断で</strong>決めました。<br>
+            あとは「発令」してURLを<strong>一方的に</strong>送りつけるだけ。
+          </p>
+          <dl class="tyrant-rules" aria-label="強制さんの掟">
+            <div><dt>日程調整</dt><dd>しません（できません）</dd></div>
+            <div><dt>候補日</dt><dd>ありません（もう決定済み）</dd></div>
+            <div><dt>異論・反論</dt><dd>受け付けません（聞くだけ聞きます）</dd></div>
+            <div class="tyrant-rules-free"><dt>参加・欠席</dt><dd>自由です（ここだけ本当）</dd></div>
+          </dl>
+        </div>
       </div>
 
       <div class="notice notice-free" role="note">
@@ -79,7 +94,7 @@
     <!-- ========== 画面2：イベント作成 ========== -->
     <section id="screen-create" class="screen" aria-labelledby="h-create" hidden>
       <h1 id="h-create" tabindex="-1">イベントを作成</h1>
-      <p class="lead">日時は主催者が決めてください。調整はしません。</p>
+      <p class="lead">日時はあなたが独断で決めてください。日程調整？ そんな機能はありません。</p>
 
       <div class="notice notice-warn" role="note">
         <p class="notice-title"><span class="notice-icon" aria-hidden="true">!</span>入力しないでください</p>
@@ -160,7 +175,7 @@
         <h2>イベント内容</h2>
         <dl class="details">
           <div><dt>イベント名</dt><dd data-field="title"></dd></div>
-          <div><dt>開催日時</dt><dd data-field="datetime"></dd></div>
+          <div><dt>開催日時</dt><dd class="dd-stamped"><span data-field="datetime"></span><span class="stamp stamp-sm" role="img" aria-label="強制決定"><span aria-hidden="true">強</span><span aria-hidden="true">制</span><span aria-hidden="true">決</span><span aria-hidden="true">定</span></span></dd></div>
           <div data-row="place"><dt>場所</dt><dd data-field="place"></dd></div>
           <div data-row="organizer"><dt>主催者</dt><dd data-field="organizer"></dd></div>
           <div data-row="target"><dt>対象者</dt><dd data-field="target"></dd></div>
@@ -200,7 +215,7 @@
     <!-- ========== 画面4：発令完了 ========== -->
     <section id="screen-done" class="screen" aria-labelledby="h-done" hidden>
       <h1 id="h-done" tabindex="-1">発令しました</h1>
-      <p class="lead">下のURLを送れば、相手はイベントを見られます。</p>
+      <p class="lead">日時は強制決定されました。あとは下のURLを、相手に一方的に送りつけるだけ。（受け取った人の参加・欠席は自由です）</p>
 
       <div class="notice notice-info" id="done-owner-note" role="note" hidden>
         <p>このイベントの発令者（所有者）は、最初に発令を始めた Google アカウントです。現在ログイン中のアカウントは所有者ではないため、このイベントを編集できません。</p>
@@ -221,7 +236,7 @@
         <h2>イベント内容</h2>
         <dl class="details">
           <div><dt>イベント名</dt><dd data-field="title"></dd></div>
-          <div><dt>開催日時</dt><dd data-field="datetime"></dd></div>
+          <div><dt>開催日時</dt><dd class="dd-stamped"><span data-field="datetime"></span><span class="stamp stamp-sm r2" role="img" aria-label="強制決定"><span aria-hidden="true">強</span><span aria-hidden="true">制</span><span aria-hidden="true">決</span><span aria-hidden="true">定</span></span></dd></div>
           <div data-row="place"><dt>場所</dt><dd data-field="place"></dd></div>
           <div data-row="organizer"><dt>主催者</dt><dd data-field="organizer"></dd></div>
           <div data-row="target"><dt>対象者</dt><dd data-field="target"></dd></div>
@@ -244,15 +259,24 @@
       <div class="op-status" id="view-status" aria-live="polite" hidden></div>
 
       <div id="view-content">
+        <!-- A案（全日ハンコ）：日時には必ず「強制決定」のハンコ。異論は受け付けない（聞くだけ）という口上を添える -->
         <div class="event-hero">
-          <p class="event-kicker">イベントが発令されました</p>
-          <h1 id="h-view" tabindex="-1" data-field="title"></h1>
-          <p class="event-when"><span data-field="date"></span> <span class="event-time" data-field="time"></span></p>
+          <div class="event-band">
+            <p class="event-kicker">暴君アプリ「強制さん」より、イベントが一方的に発令されました</p>
+          </div>
+          <div class="event-body">
+            <h1 id="h-view" tabindex="-1" data-field="title"></h1>
+            <div class="event-when-box">
+              <p class="event-when"><span class="event-when-label">開催日時</span><span data-field="date"></span> <span class="event-time" data-field="time"></span></p>
+              <span class="stamp stamp-event" role="img" aria-label="強制決定"><span aria-hidden="true">強</span><span aria-hidden="true">制</span><span aria-hidden="true">決</span><span aria-hidden="true">定</span></span>
+            </div>
+            <p class="tyrant-lead">日程は主催者が<strong>独断で強制決定</strong>しました。調整・異論・反論はいっさい受け付けません。ご都合はお聞かせください（聞くだけです）。</p>
+          </div>
         </div>
 
         <div class="notice notice-free" role="note">
           <p class="notice-title"><span class="notice-icon" aria-hidden="true">✓</span>欠席は自由です</p>
-          <p>参加しなくても、不利益や責めはいっさいありません。「強制」はただの冗談です。</p>
+          <p>「強制決定」は日時の話だけ。来るかどうかは、あなたが自由に決めてください。参加しなくても、不利益や責めはいっさいありません。「強制」はただの冗談です。</p>
         </div>
 
         <div class="card">
@@ -297,7 +321,7 @@
             </div>
             <div class="op-status" id="response-status" aria-live="polite" hidden></div>
             <div class="actions">
-              <button type="button" class="btn btn-primary" id="btn-response-save">回答する</button>
+              <button type="button" class="btn btn-primary" id="btn-response-save">回答する（任意）</button>
             </div>
           </form>
         </div>

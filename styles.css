@@ -235,6 +235,183 @@ main.container {
   color: var(--c-text-sub);
 }
 
+/* =========================================================
+   2026-12-11 A案「全日ハンコ」デザイン
+   元：/Users/i_mak/kyosei-design-mock-20261211/index.html のA案
+   ・日時が出るところ（確認・完了・閲覧）には、必ず「強制決定」のハンコを押す。
+   ・ハンコの赤（--c-stamp）は「強制」の冗談専用。「欠席は自由」の緑とは意味を分ける。
+   ========================================================= */
+:root {
+  --c-stamp: #d1222b;          /* ハンコの赤（装飾。文字情報は aria-label で補う） */
+  --c-stamp-text: #8f1a20;     /* 赤系の文字（白・淡赤背景で 7:1 以上） */
+  --c-stamp-bg: #fff7f7;
+  --c-logo-deep: #126c9e;
+}
+
+/* ---------- ハンコ（CSS の文字で描画。画像なし） ---------- */
+.stamp {
+  --size: 54px;
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+  border-radius: 50%;
+  border: 3px solid var(--c-stamp);
+  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px var(--c-stamp);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--c-stamp);
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  place-content: center;
+  gap: 0 1px;
+  font-weight: 900;
+  font-size: calc(var(--size) * 0.26);
+  line-height: 1.05;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  transform: rotate(-12deg);
+  opacity: 0.92;
+  user-select: none;
+  /* インクのかすれ */
+  -webkit-mask-image: radial-gradient(circle at 30% 70%, rgba(0, 0, 0, 0.72) 0 12%, #000 30%);
+          mask-image: radial-gradient(circle at 30% 70%, rgba(0, 0, 0, 0.72) 0 12%, #000 30%);
+}
+
+/* 縦書きの印面：右上→右下→左上→左下（強・制／決・定） */
+.stamp > span:nth-child(1) { grid-column: 2; grid-row: 1; }
+.stamp > span:nth-child(2) { grid-column: 2; grid-row: 2; }
+.stamp > span:nth-child(3) { grid-column: 1; grid-row: 1; }
+.stamp > span:nth-child(4) { grid-column: 1; grid-row: 2; }
+.stamp.r2 { transform: rotate(8deg); }
+
+.stamp-sm { --size: 44px; }
+.stamp-event { --size: 76px; transform: rotate(-14deg); }
+.stamp-hero {
+  --size: 64px;
+  position: absolute;
+  right: -30px;
+  bottom: -18px;
+  transform: rotate(14deg);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    animation: stamp-pon 0.35s ease-out both;
+  }
+  .stamp-hero { animation-delay: 0.25s; }
+  .stamp-event { animation-delay: 0.2s; }
+
+  @keyframes stamp-pon {
+    from { scale: 1.8; opacity: 0; }
+    to { scale: 1; opacity: 0.92; }
+  }
+}
+
+/* ---------- トップ：暴君アプリの口上 ---------- */
+.hero-tyrant {
+  padding: 0;
+  overflow: hidden;
+  border-top: 0;
+}
+
+.hero-band {
+  background: var(--c-logo);
+  border-bottom: 5px solid var(--c-logo-deep);
+  padding: 16px 16px 18px;
+}
+
+/* 口上：帯の水色と同じ系統の濃い青の地に、明朝体の白文字（映画の予告編のナレーション風）。
+   文字の載る部分は --c-logo-deep（白文字で 約5.7:1）。下端の余白だけ帯の水色へグラデーションでなじませる。 */
+.hero-tyrant .hero-kicker {
+  display: block;
+  margin: -16px -16px 14px;
+  padding: 12px 16px 20px;
+  font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", YuMincho,
+    "BIZ UDPMincho", "Noto Serif JP", serif;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: 0.12em;
+  color: #f4f9fd;
+  background: linear-gradient(to bottom, var(--c-logo-deep) calc(100% - 10px), var(--c-logo));
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  border-radius: 0;            /* 共通 .hero-kicker の丸みを打ち消し、帯と一体に見せる */
+}
+
+/* 語のまとまりごとに折り返す（文の途中で切れないように） */
+.hero-tyrant .hero-kicker > span {
+  display: inline-block;
+}
+
+.hero-logo-wrap {
+  position: relative;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.hero-body {
+  padding: 16px 16px 18px;
+}
+
+.hero-tyrant .hero-lead {
+  margin-top: 0;
+  color: var(--c-text);
+}
+
+.hero-lead strong {
+  color: var(--c-stamp-text);
+}
+
+/* 強制さんの掟（日程調整しない／候補日なし／異論なし／参加・欠席は自由） */
+.tyrant-rules {
+  margin-top: 14px;
+  text-align: left;
+  border: 2px solid var(--c-stamp);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.tyrant-rules > div {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid #f0c6c8;
+  background: var(--c-stamp-bg);
+}
+
+.tyrant-rules > div:first-child {
+  border-top: 0;
+}
+
+.tyrant-rules dt {
+  font-weight: 700;
+  color: var(--c-text-sub);
+}
+
+.tyrant-rules dd {
+  font-weight: 800;
+  color: var(--c-stamp-text);
+}
+
+/* 最後の行だけ「欠席自由」の緑（本当のこと） */
+.tyrant-rules > .tyrant-rules-free {
+  background: var(--c-free-bg);
+  border-top: 2px solid var(--c-free);
+}
+
+.tyrant-rules-free dt,
+.tyrant-rules-free dd {
+  color: var(--c-free);
+}
+
+/* ---------- 確認・完了画面：開催日時の横にハンコ ---------- */
+.details dd.dd-stamped {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .lead {
   color: var(--c-text-sub);
 }
@@ -701,6 +878,62 @@ input[aria-invalid="true"] {
   margin-top: 4px;
 }
 
+/* A案：上に水色の帯＋口上、日時の横に大きなハンコ */
+#screen-view .event-hero {
+  padding: 0;
+  overflow: hidden;
+  border-top: 0;
+}
+
+.event-band {
+  background: var(--c-logo-deep);  /* 白文字 約5.6:1 */
+  border-bottom: 5px solid var(--c-logo);
+  padding: 10px 16px;
+}
+
+.event-band .event-kicker {
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.event-body {
+  padding: 18px 16px 20px;
+}
+
+.event-when-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--c-surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+.event-when-box .event-when {
+  margin-top: 0;
+  text-align: left;
+}
+
+.event-when-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--c-text-sub);
+}
+
+.tyrant-lead {
+  margin-top: 14px;
+  text-align: left;
+  font-size: 0.92rem;
+  color: var(--c-stamp-text);
+  background: var(--c-stamp-bg);
+  border: 1.5px dashed var(--c-stamp);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+}
+
 .event-when {
   margin-top: 8px;
   font-size: 1.1rem;
@@ -818,6 +1051,17 @@ input[aria-invalid="true"] {
 @media (max-width: 359px) {
   .logo-img {
     height: 36px;
+  }
+
+  /* A案：狭い幅ではハンコを小さくし、横にはみ出さないようにする */
+  .stamp-hero {
+    --size: 52px;
+    right: -14px;
+    bottom: -16px;
+  }
+
+  .tyrant-rules > div {
+    grid-template-columns: 5.5em 1fr;
   }
 
   /* 回答の3択は縦に並べる（「参加しない」のはみ出し防止）。高さ 48px 以上を維持 */

@@ -1400,7 +1400,7 @@ function findMyResponse() {
 /** 自分の回答があれば、フォームに入れる（利用者が編集中のときは上書きしない）。 */
 function fillMyResponse() {
   var mine = findMyResponse();
-  responseSaveButton.textContent = mine ? '回答を変更する' : '回答する';
+  responseSaveButton.textContent = mine ? '回答を変更する（任意）' : '回答する（任意）';
   if (!mine || responseFormTouched) {
     return;
   }
