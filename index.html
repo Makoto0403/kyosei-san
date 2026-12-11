@@ -259,10 +259,13 @@
       <div class="op-status" id="view-status" aria-live="polite" hidden></div>
 
       <div id="view-content">
-        <!-- A案（全日ハンコ）：日時には必ず「強制決定」のハンコ。異論は受け付けない（聞くだけ）という口上を添える -->
-        <div class="event-hero">
+        <!-- A案（全日ハンコ）：日時には必ず「強制決定」のハンコ -->
+        <!-- 2026-12-12 event-design-r4（本人依頼）：上部の装飾（角印・大見出し・冗談の札・しま模様・添え書き・掟・口上の注意書き）を外し、
+             帯には次の1文だけを置く。「強制さん」だけ文字を大きくする。スマホでは『強制さん』の直後で改行して2行
+             （1行目「調整しないアプリ、またの名を『強制さん』」／2行目「より、イベントが一方的に発令されました。」） -->
+        <div class="event-hero event-hero-simple">
           <div class="event-band">
-            <p class="event-kicker">暴君アプリ「強制さん」より、イベントが一方的に発令されました</p>
+            <p class="event-kicker"><span class="event-kicker-line"><span>調整しないアプリ、</span><span>またの名を『<strong class="event-app-name">強制さん</strong>』</span></span><span class="event-kicker-line"><span>より、イベントが</span><span>一方的に発令されました。</span></span></p>
           </div>
           <div class="event-body">
             <h1 id="h-view" tabindex="-1" data-field="title"></h1>
@@ -270,7 +273,6 @@
               <p class="event-when"><span class="event-when-label">開催日時</span><span data-field="date"></span> <span class="event-time" data-field="time"></span></p>
               <span class="stamp stamp-event" role="img" aria-label="強制決定"><span aria-hidden="true">強</span><span aria-hidden="true">制</span><span aria-hidden="true">決</span><span aria-hidden="true">定</span></span>
             </div>
-            <p class="tyrant-lead">日程は主催者が<strong>独断で強制決定</strong>しました。調整・異論・反論はいっさい受け付けません。ご都合はお聞かせください（聞くだけです）。</p>
           </div>
         </div>
 

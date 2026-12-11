@@ -900,6 +900,39 @@ input[aria-invalid="true"] {
   padding: 18px 16px 20px;
 }
 
+/* ---------- 2026-12-12 event-design-r4：閲覧画面上部は1文だけ（本人依頼） ----------
+   帯（濃い青・白文字）に「調整しないアプリ、またの名を『強制さん』より、イベントが一方的に発令されました。」のみ。
+   「強制さん」だけ1.5倍（r5 2026-12-12：太字だとつぶれるため通常の太さ 400。強調は大きさのみ）。スマホでは『強制さん』の直後で改行して2行（1行目 約22文字分／2行目 20文字）。
+   各行が折り返さないよう、文字の大きさを画面幅に合わせる：使える幅（画面幅−58px）÷23.5（上限 1rem）。
+   さらに狭い画面では、各行の中の語のまとまり（span）単位で折り返す */
+.event-hero-simple .event-band {
+  border-bottom: 0;
+  padding: 14px 12px;
+}
+
+.event-hero-simple .event-kicker {
+  font-size: clamp(0.68rem, calc((100vw - 58px) / 23.5), 1rem);
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+.event-hero-simple .event-app-name {
+  font-size: 1.5em;
+  font-weight: 400;            /* r5：太字だとつぶれるため通常の太さ。強調は大きさで行う */
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.event-kicker-line {
+  display: block;
+}
+
+.event-kicker-line > span {
+  display: inline-block;       /* 語のまとまりごとに折り返す */
+}
+
 .event-when-box {
   display: flex;
   align-items: center;
@@ -921,17 +954,6 @@ input[aria-invalid="true"] {
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--c-text-sub);
-}
-
-.tyrant-lead {
-  margin-top: 14px;
-  text-align: left;
-  font-size: 0.92rem;
-  color: var(--c-stamp-text);
-  background: var(--c-stamp-bg);
-  border: 1.5px dashed var(--c-stamp);
-  border-radius: var(--radius-sm);
-  padding: 8px 12px;
 }
 
 .event-when {
