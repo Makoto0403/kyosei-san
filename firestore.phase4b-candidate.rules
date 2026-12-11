@@ -1,8 +1,7 @@
 rules_version = '2';
 
-// 強制さん Firestore Security Rules —— Phase 4-B 縮小実装の【候補版】（2026-12-10）
-// ・本番の正本は同じフォルダの firestore.rules（Phase 3。Console に公開済み）。このファイルは未公開の候補。
-// ・PM の承認前に Firebase Console へ反映しないこと。
+// 強制さん Phase 4-B Firestore Security Rules（2026-12-10）
+// ・firestore.rules と firestore.phase4b-candidate.rules は同じ内容。
 // ・Phase 3 からの変更点：
 //   1. イベントの作成・更新を、Google の ID を持つアカウントに限定（identities 判定）。匿名ユーザーは作成・更新できない。
 //   2. 回答（events/{eventId}/responses/{uid}）を追加。匿名認証の本人だけが登録・変更できる。一覧は公開。

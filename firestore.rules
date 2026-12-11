@@ -1,10 +1,14 @@
 rules_version = '2';
 
-// 強制さん Firestore Security Rules
-// 正本：リポジトリ直下のこのファイル（Q8）。Firebase Console の Rules は常にこのファイルと一致させる。
-// 変更するときは、このファイルを直して PM の承認を得てから Console に反映する。
+// 強制さん Phase 4-B Firestore Security Rules（2026-12-10）
+// ・firestore.rules と firestore.phase4b-candidate.rules は同じ内容。
+// ・Phase 3 からの変更点：
+//   1. イベントの作成・更新を、Google の ID を持つアカウントに限定（identities 判定）。匿名ユーザーは作成・更新できない。
+//   2. 回答（events/{eventId}/responses/{uid}）を追加。匿名認証の本人だけが登録・変更できる。一覧は公開。
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ===== イベント（Phase 3 と同じ検証） =====
 
     function fieldNames() {
       return ['title', 'date', 'time', 'place', 'organizer', 'target',
@@ -42,29 +46,116 @@ service cloud.firestore {
         && d.v == 1;
     }
 
+    // ===== 認証の種類 =====
+
+    // イベント管理：アカウントに Google の ID がリンクされていれば true（既定の identities 判定方式）
+    function isGoogleUser() {
+      return request.auth != null
+        && 'google.com' in request.auth.token.firebase.identities;
+    }
+
+    // 回答：匿名認証でサインインしたユーザーなら true（Google 認証のトークンは false）
+    function isAnonymousUser() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    // ===== 回答（Phase 4-B） =====
+
+    // 回答ドキュメントのフィールドは、この5項目だけ（eventId・uid・ownerUid は持たない）
+    function responseFieldNames() {
+      return ['name', 'answer', 'comment', 'createdAt', 'updatedAt'];
+    }
+
+    // 含めてはいけない文字：Unicode の Cc（制御文字）・Cf（書式文字。Unicode 18.0.0 の UnicodeData.txt から生成）全体と、
+    // U+2028・U+2029。これらを1文字も含まなければ true（2026-12-08 の候補 Rules と同じ）。
+    function hasNoForbiddenChars(s) {
+      return s.matches('^[^\\x{0000}-\\x{001F}\\x{007F}-\\x{009F}\\x{00AD}\\x{0600}-\\x{0605}\\x{061C}\\x{06DD}\\x{070F}\\x{0890}-\\x{0891}\\x{08E2}\\x{180E}\\x{200B}-\\x{200F}\\x{202A}-\\x{202E}\\x{2060}-\\x{2064}\\x{2066}-\\x{206F}\\x{FEFF}\\x{FFF9}-\\x{FFFB}\\x{110BD}\\x{110CD}\\x{13430}-\\x{1343F}\\x{1BCA0}-\\x{1BCA3}\\x{1D173}-\\x{1D17A}\\x{E0001}\\x{E0020}-\\x{E007F}\\x{2028}\\x{2029}]*$');
+    }
+
+    // 名前：必須・空白だけでない・最大20（UTF-16 単位）・禁止文字を含まない
+    function isValidName(s) {
+      return s is string
+        && !isBlank(s)
+        && s.size() <= 20
+        && hasNoForbiddenChars(s);
+    }
+
+    // コメント：任意（空文字可）・最大100（UTF-16 単位）・禁止文字を含まない
+    function isValidComment(s) {
+      return s is string
+        && s.size() <= 100
+        && hasNoForbiddenChars(s);
+    }
+
+    function isValidResponse(d) {
+      return d.keys().hasOnly(responseFieldNames())
+        && d.keys().hasAll(responseFieldNames())
+        && isValidName(d.name)
+        && d.answer is string
+        && d.answer in ['attending', 'not_attending', 'undecided']
+        && isValidComment(d.comment)
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function eventExists(eventId) {
+      return exists(/databases/$(database)/documents/events/$(eventId));
+    }
+
     match /events/{eventId} {
       // 個別の get は公開。一覧（list）は禁止。
       allow get: if true;
       allow list: if false;
 
-      // 新規作成：ログイン済み・本人の UID・サーバー時刻・スキーマ・ID の形式
-      allow create: if request.auth != null
+      // 新規作成：Google の ID を持つユーザー・本人の UID・サーバー時刻・スキーマ・ID の形式
+      allow create: if isGoogleUser()
         && eventId.matches('^[A-Za-z0-9]{20}$')
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
         && isValidEvent(request.resource.data);
 
-      // 更新：所有者のみ。ownerUid・createdAt は変更不可。更新後もスキーマを検証。
-      allow update: if request.auth != null
+      // 更新：Google の ID を持つ所有者のみ。ownerUid・createdAt は変更不可。更新後もスキーマを検証。
+      allow update: if isGoogleUser()
         && resource.data.ownerUid == request.auth.uid
         && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedAt == request.time
         && isValidEvent(request.resource.data);
 
-      // 削除：Phase 3 では許可しない。
+      // 削除：許可しない。
       allow delete: if false;
+
+      // ドキュメントID {uid} は回答者用の匿名認証の UID。
+      match /responses/{uid} {
+        // 一覧（list）：URL を知る人に公開（未認証・匿名・Google のいずれも可）。親イベントが存在する場合のみ。
+        allow list: if eventExists(eventId);
+
+        // 個別の get：本人（匿名認証）の UID のみ
+        allow get: if isAnonymousUser()
+          && request.auth.uid == uid;
+
+        // 新規登録：匿名認証の本人のみ。親イベントが存在する場合のみ。createdAt・updatedAt はサーバー時刻。
+        allow create: if isAnonymousUser()
+          && request.auth.uid == uid
+          && eventExists(eventId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && isValidResponse(request.resource.data);
+
+        // 変更：匿名認証の本人のみ。親イベントが存在する場合のみ。createdAt は変更不可。updatedAt はサーバー時刻。
+        // （isValidResponse で5項目に限定するため、変更できるのは name・answer・comment・updatedAt だけ）
+        allow update: if isAnonymousUser()
+          && request.auth.uid == uid
+          && eventExists(eventId)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time
+          && isValidResponse(request.resource.data);
+
+        // 削除：常に拒否（本人も不可）
+        allow delete: if false;
+      }
     }
 
     // 上記以外のパスにはルールがないため、すべて拒否される。
