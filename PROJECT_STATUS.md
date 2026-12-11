@@ -27,8 +27,8 @@
 
 ## 4. 現在のPhase
 - 現在のPhase：**Phase 4（出欠回答機能）**
-- 状態：Phase 4-B の縮小実装と Emulator でのブラウザ確認は、PM 判定で**条件付き合格**（2026-12-11）。E-1（複数タブ保存タイムアウト）は既知の現象として受容（案(a)）。実装は未コミット・本番未反映（匿名プロバイダ無効、候補 Rules 未公開、GitHub Pages 未更新）。UI デザイン設計準備は PM レビューで合格（2026-12-11）。文書の整合（基本仕様書 v0.8 ほか）と UI 静的モックの作成を実施。**UI 実装B案（水色系配色・ロゴ）は PM 判定で条件付き合格（2026-12-11）**。apple-touch-icon は C案（四隅まで塗った 180×180 PNG）を採用して実装し、文書（基本仕様書 v0.9 ほか）に記録した（2026-12-11、PM レビュー待ち）。いずれも未コミット・本番未反映
-- 次の作業：apple-touch-icon C案の実装と文書更新の PM レビュー。その後、PM の承認によりコミット（実装 → 文書の順。32px・192px・512px の PNG は含めない）、本番反映（Firebase設定手順書 第4部）を順に判断する
+- 状態（2026-12-11 時点）：Phase 4-B の縮小実装と Emulator でのブラウザ確認は、PM 判定で**条件付き合格**（2026-12-11）。**UI 実装B案（水色系配色・ロゴ）も PM 判定で条件付き合格（2026-12-11）**。apple-touch-icon は C案（四隅まで塗った 180×180 PNG）を採用。テスト：Rules（Emulator）29/29、UI 検査 44/44、Phase 4-B 回帰 17/19（T9a・T9b は E-1（複数タブ保存タイムアウト）による既知の失敗。E-1 は案(a)で受容）。コミット：`db8ab23`（実装）・`9fe2a13`（文書）・`afe898b`（Rules の同期とコメントの整理）。この文書修正の前の HEAD は `afe898b`、origin/main は `1b2d819`（未 Push）。本番設定：Firestore Rules は公開済み（2026-12-11公開・時刻未確認）、Authentication は Google・匿名（Anonymous）とも有効。**origin/main への Push と GitHub Pages の公開は 2026-12-11 時点で未実施**
+- 次の作業：origin/main への Push（GitHub Pages の公開。Firebase設定手順書 第4部 手順 11）→ 公開後の確認（同 手順 12、基本仕様書 §11-5 の P-E1）。いずれも PM・オーナーの承認後。32px・192px・512px の PNG は含めない
 - 直前のPhase：Phase 3 正式完了（PM承認 2026-12-05）
 
 ### Phase 3 の状態（記録）
@@ -151,7 +151,7 @@
   - iPhone の機種・iOS のバージョンは記録していない
 - Phase 3-C G4 全体（PC テスト・G4-i・U-03）：PM 判定で条件付き合格（2026-12-05）。U-03 は合格（既存証跡による確認、案A）。新しいイベントの発令はしていない
 - Phase 3-C G4 最終記録のコミット・push：コミット `f23878b`「Phase 3-C: finalize G4 verification records」（2026-12-05）、origin/main へ push 済み。PM レビュー完了（2026-12-05）
-- Phase 3-C G5（最終整理）：**完了（PM判定 2026-12-05）**。基本仕様書 v0.7（Q3 の表現整理・U-16d の例外）、本ファイル・テストチェックリスト・実装指示書 §0・README の記録の更新（G5-B、2026-12-05）。G4-i の観察事項は修正しないため、アプリのコードの修正・追加のコミットはない。G5-B の資料更新もコミット・push していない（実施する場合は別途 PM 承認）。アプリのコード・`firestore.rules`・Firebase Console・Firestore のデータ・GitHub Pages は変更しない
+- Phase 3-C G5（最終整理）：**完了（PM判定 2026-12-05）**。基本仕様書 v0.7（Q3 の表現整理・U-16d の例外）、本ファイル・テストチェックリスト・実装指示書 §0・README の記録の更新（G5-B、2026-12-05）。G4-i の観察事項は修正しないため、アプリのコードの修正・追加のコミットはない。G5-B の資料更新もコミット・push していない（実施する場合は別途 PM 承認。その後、`1b2d819` でコミット・push 済み）。アプリのコード・`firestore.rules`・Firebase Console・Firestore のデータ・GitHub Pages は変更しない
 - **Phase 3-C：正式完了（PM承認 2026-12-05）**。**Phase 3 全体：正式完了（PM承認 2026-12-05）**（Phase 3-C の正式完了をもって Phase 3 全体を完了とする。PM 決定 2026-12-05）。G4 全体は条件付き合格のまま変更しない。R-02・R-17・U-03 の PC 側確認は未確認のまま、I-11 は動作未確定のまま、U-16d は許容済みの仕様上の例外として維持する。G4-i の観察事項は修正していない。正式完了の記録の反映（2026-12-05）でも、アプリのコード・`firestore.rules`・Firebase Console・Firestore のデータは変更していない
 - Phase 4-B 準備検証（2026-12-07〜08）：匿名認証の永続化（`initializeAuth`＋localStorage、別名 App）、複数タブ、回答者名の検証、Unicode の禁止文字（Cc・Cf・U+2028・U+2029）を、demo プロジェクトの Emulator で検証。報告書はリポジトリ外（`/Users/i_mak/kyoseisan-phase4b-*-20261208.md` ほか）。H7 関連の作業は再開しない（PM 指示）
 - Phase 4-B 縮小実装（指示書 PM-KYOSEI-20261210-PHASE4B-LITE-01-R1、2026-12-10〜11）：閲覧画面に回答フォーム・回答一覧・公開範囲の説明を追加（`app.js`・`firebase-service.js`・`index.html`・`styles.css`）。候補 Rules `firestore.phase4b-candidate.rules` を作成し、Emulator でテスト29件合格。報告書はリポジトリ外（`/Users/i_mak/phase4b-lite-01-r1-report.md`）
@@ -160,13 +160,15 @@
 - UI デザイン設計準備（指示書 PM-KYOSEI-20261211-UI-DESIGN-PREP-01、2026-12-11）：文書の不一致35か所の洗い出し、UI 改善案、ロゴ案5案。PM レビューで設計準備は合格、UI 改善案とロゴ案（案A＋案B）は採用候補として承認。報告書はリポジトリ外（`/Users/i_mak/ui-design-prep-report.md`）
 - 文書整合・UI 静的モック作成（指示書 PM-KYOSEI-20261211-UI-MOCK-01、2026-12-11）：基本仕様書 v0.8、本ファイル、README、Firebase設定手順書（第4部「Phase 4-B 本番反映」を追加）を更新。5画面の静的モックをリポジトリ外（`/Users/i_mak/kyosei-san-ui-mock-20261211/`）に作成。報告書はリポジトリ外（`/Users/i_mak/ui-mock-report.md`）。アプリのコードは変更していない
 - UI 実装B案（指示書 PM-KYOSEI-20261211-UI-IMPLEMENT-B-01 ほか、2026-12-11）：`index.html`・`styles.css` に水色系B案を適用し、最終 SVG 4種を `assets/` に配置。最終確認で「Phase 3 開発版」バッジの削除と回答件数の表示の折り返し修正（`app.js` の回答件数部分）を実施。UI 検査44項目すべて合格（320px・375px、Emulator）、Phase 4-B 回帰19項目中17項目合格（T9a・T9b は既知の E-1）。**PM 判定：条件付き合格（2026-12-11）**。報告書はリポジトリ外（`/Users/i_mak/ui-implement-b-report.md`、`/Users/i_mak/ui-final-check-report.md` ほか）
-- apple-touch-icon C案の実装・文書更新（指示書 PM-KYOSEI-20261211-ICON-C-IMPLEMENT-01、2026-12-11）：`assets/icon-180.png` を四隅まで塗った不透明 PNG に作り直し（承認済み SVG は変更なし）、`index.html` の apple-touch-icon 指定を変更。UI 検査44項目（PNG の読み込み確認を追加）すべて合格、PC 幅（768px・1280px）の静的確認も問題なし、回帰19項目中17項目合格（T9a・T9b は既知の E-1）。基本仕様書 v0.9、本ファイル、README（古い記述2か所の修正を含む）、Firebase設定手順書を更新。報告書はリポジトリ外（`/Users/i_mak/icon-c-implement-report.md`）。PM レビュー待ち
+- apple-touch-icon C案の実装・文書更新（指示書 PM-KYOSEI-20261211-ICON-C-IMPLEMENT-01、2026-12-11）：`assets/icon-180.png` を四隅まで塗った不透明 PNG に作り直し（承認済み SVG は変更なし）、`index.html` の apple-touch-icon 指定を変更。UI 検査44項目（PNG の読み込み確認を追加）すべて合格、PC 幅（768px・1280px）の静的確認も問題なし、回帰19項目中17項目合格（T9a・T9b は既知の E-1）。基本仕様書 v0.9、本ファイル、README（古い記述2か所の修正を含む）、Firebase設定手順書を更新。報告書はリポジトリ外（`/Users/i_mak/icon-c-implement-report.md`）。PM レビュー待ち（その後、PM のコミット承認により `db8ab23`・`9fe2a13` でコミット）
+- Phase 4-B のコミット（PM 承認、2026-12-11）：実装 `db8ab23`「Phase 4-B: add response feature and B-plan UI for initial release candidate」（10ファイル）、文書 `9fe2a13`「Phase 4-B: update docs for initial release candidate」（4ファイル）。32px・192px・512px の PNG は含めない（未追跡のまま）
+- Phase 4-B の本番設定（2026-12-11）：順序は Firestore Rules の公開 → 匿名（Anonymous）の有効化 → `firestore.rules` への同期 → コミット。Rules は 2026-12-11公開・時刻未確認。Authentication は Google・匿名とも有効（匿名を有効にした時刻は未記録）。同期では `firestore.rules` を候補と同じ内容にし、2ファイルの先頭のコメントを公開後の状態に直した（コミット `afe898b`「docs: align Firestore rules status comments」）。`firestore.rules` と `firestore.phase4b-candidate.rules` は完全に一致。Console の Rules とは、ルールの内容が同じで、先頭のコメントだけが違う。コメントの違いだけを理由に再公開しない（PM 決定 2026-12-11）
+- Push 前の文書修正（2026-12-11、指示書 PM-KYOSEI-20261211-DOCS-UPDATE-03-R2）：README・基本仕様書・本ファイル・Firebase設定手順書の、Rules の公開状態・認証・コミット状態の古い記述を更新。報告書はリポジトリ外（`/Users/i_mak/docs-push-review-report.md`、`/Users/i_mak/docs-update-proposal-report.md`、`/Users/i_mak/docs-update-commit-report.md`）
 
-### Phase 4 の残件
-- apple-touch-icon C案の実装・文書更新の PM レビュー（2026-12-11 報告）
-- コミット：実装 → 文書の順に2つのコミットに分ける（PM 決定 2026-12-11）。32px・192px・512px の PNG は含めない。Git の add・commit・push は PM の承認後
+### Phase 4 の残件（2026-12-11 時点）
+- origin/main への Push（GitHub Pages の公開）：未実施。PM・オーナーの承認後に行う。32px・192px・512px の PNG は含めない（C案のレビューとコミットは済み。§8）
 - iPhone の実機で、ホーム画面に追加したときのアイコンの見え方（四隅）を確認する（本番公開後）
-- 本番反映（Firebase設定手順書 第4部）：候補 Rules の `firestore.rules` への反映と公開 → 匿名プロバイダの有効化 → GitHub Pages の公開。いずれも PM・オーナーの承認が必要
+- 本番反映（Firebase設定手順書 第4部）：Firestore Rules の公開（手順 9）、匿名の有効化（手順 10）、`firestore.rules` への同期は済み。残りは GitHub Pages の公開（手順 11）と公開後の確認（手順 12）。いずれも PM・オーナーの承認が必要
 - 本番公開後・一般公開前の確認：E-1 の P-E1-1〜6（基本仕様書 §11-5）。P-E1-5（本番データへの書き込み）は別途 PM 承認が必要
 - Chrome 以外のブラウザ（Safari 等）での回答の確認、Google ログイン中の人が同じブラウザで回答する場合の確認（本番反映後）
 - 既知の現象 E-1（PM判断 2026-12-11、案(a)）：Emulator 環境（Chrome 158、HTTP/1.1）で、同じブラウザの複数タブを開いた直後に回答を保存すると、片方のタブで30秒のタイムアウト表示になり、約60秒後に同じ匿名UIDの回答として反映された。原因は HTTP/1.1 の同一ホスト同時接続6本の上限（Firestore の待機中の接続で埋まる）。UID は維持され、誤った書き込みはない。本番（HTTP/2 以上の見込み）で起きるかは未確認。未検証の残存リスク：遅れた書き込みの反映前に再保存すると、順序によって古い内容で上書きされる可能性。コードは修正しない。詳細と確認項目 P-E1-1〜6 は基本仕様書 §11-5
@@ -174,10 +176,10 @@
 ### 残件（Phase 3 時点の記録）
 - Phase 3-C の残作業：なし（Phase 3-C・Phase 3 全体は正式完了（PM承認 2026-12-05）、G5 は完了（PM判定 2026-12-05）。G4 全体は条件付き合格のまま）
 - 未確認のまま残す事項：R-02・R-17・U-03 の PC 側確認（未確認）、I-11（動作未確定）。U-16d は許容済みの仕様上の例外として維持
-- G5-B の資料更新と正式完了の記録（2026-12-05）は未コミット（コミット・push は別途 PM 承認）
+- G5-B の資料更新と正式完了の記録（2026-12-05）は未コミット（コミット・push は別途 PM 承認。その後、`1b2d819` でコミット・push 済み）
 - Phase 4：開始済み（現在の状態は §4 と「Phase 4 の残件」を参照）
 - G4 の残る観察事項（PM 判断 2026-12-05 により修正しない・再確認を必須としない）：ログイン後のタイトルの折り返し（修正しない）、I-11 のタブの動作（動作未確定として記録。確認済みではない）
-- Firebase Console の Rules：現状（2026-12-03 16:35 に公開した内容）を維持する。G5・Phase 3-C の完了後も変更・再公開しない（PM 判断 2026-12-05）
+- Firebase Console の Rules：現状（2026-12-03 16:35 に公開した内容）を維持する。G5・Phase 3-C の完了後も変更・再公開しない（PM 判断 2026-12-05。その後、Phase 4-B で PM の承認により Phase 4-B の Rules を公開（2026-12-11公開・時刻未確認）。§8・§9）
 - Firestore のテスト用イベント：G5 では削除・変更しない。扱いは、Phase 6 で本番環境との分離・データ整理を検討する際に判断する（PM 判断 2026-12-05）
 - 既知の制約：Q4の孤立データ（PM承認済み。Phase 3では防止・削除しない）
 - メッセージ表示名称：保留。画面上は仮表記「【名称未定】」。data-label="message" で差し替え可能
@@ -186,8 +188,8 @@
 ## 9. 共有URL・データ方針
 - 共有URLは `#event=<eventId>`。IDはFirestoreの自動生成ID。URLにイベント内容は入れない
 - URLを知る人はイベント内容を閲覧できる。URL・イベントIDは認証情報ではなく、編集・管理権限を与えない。回答一覧もURLを知る人が閲覧できる（Phase 4-B、PM決定 2026-12-11）
-- Phase 4-B 候補 Rules（`firestore.phase4b-candidate.rules`、未公開）：イベントの作成・更新は Google の ID を持つアカウントのみ。回答 `responses/{uid}` は list 公開（親イベントが存在する場合）、get・create・update は匿名認証の本人のみ、delete 不可。公開時は `firestore.rules` に反映して正本とする（Q8）
-- Security Rules：個別 `get` は公開、`list` 禁止。作成はログイン済みかつ本人UID・イベントID形式（20文字の英数字）、更新は所有者のみ（ownerUid・createdAt変更不可）、削除不可。Rules側でもスキーマ検証（空白だけのイベント名の拒否を含む）。`.length` とRulesの文字数判定の整合性、空白判定の正規表現の動作は、Rules の実環境検証37件（2026-12-03、実行ID 20261203134541）と追加検証41件（実行ID 20261204095857）で確認済み。D-10（絵文字の文字数）は、試した範囲で画面と Rules の判定が一致するとして確定。ただし、Rules の `size()` が UTF-16 の単位で数えているとの断定はしない（PM決定 2026-12-04）
+- Phase 4-B の Rules（正本は `firestore.rules`。検証に使った `firestore.phase4b-candidate.rules` と完全に一致。Console に公開済み：2026-12-11公開・時刻未確認）：イベントの作成・更新は Google の ID を持つアカウントのみ。回答 `responses/{uid}` は list 公開（親イベントが存在する場合）、get・create・update は匿名認証の本人のみ、delete 不可。Console とは、ルールの内容が同じで、先頭のコメントだけが違う（コメントの違いだけを理由に再公開しない。PM 決定 2026-12-11）
+- Security Rules（Phase 3 から引き続く内容。作成・更新は、上記のとおり Phase 4-B から Google の ID を持つアカウントに限定）：個別 `get` は公開、`list` 禁止。作成はログイン済みかつ本人UID・イベントID形式（20文字の英数字）、更新は所有者のみ（ownerUid・createdAt変更不可）、削除不可。Rules側でもスキーマ検証（空白だけのイベント名の拒否を含む）。`.length` とRulesの文字数判定の整合性、空白判定の正規表現の動作は、Rules の実環境検証37件（2026-12-03、実行ID 20261203134541）と追加検証41件（実行ID 20261204095857）で確認済み。D-10（絵文字の文字数）は、試した範囲で画面と Rules の判定が一致するとして確定。ただし、Rules の `size()` が UTF-16 の単位で数えているとの断定はしない（PM決定 2026-12-04）
 - Firebase以外の外部サービスへデータを送信しない
 - Firebaseの設定値は公開前提（GitHubに含めてよい）。秘密鍵・サービスアカウント情報は含めない。安全性はSecurity Rulesで確保
 - 不正利用対策：Google認証必須で未認証の作成を防止。小規模な身内・知人利用を前提とし、初期リリースではApp Checkおよびレート制限を導入しない。利用規模や不正利用の状況に応じて再検討する（PM決定 2026-12-11）
@@ -205,7 +207,7 @@
 | Phase 1 | 画面設計・GitHubリポジトリ・開発環境 | 完了 |
 | Phase 2 | イベント作成機能（入力検証・画面間の反映・編集時の復元。Firebase接続なし） | 完了 |
 | Phase 3 | Firebase導入・イベント保存・共有（イベントID方式） | **正式完了（PM承認 2026-12-05）**。3-A完了、3-B完了、3-C正式完了（PM承認 2026-12-05）（G0合格・G1完了・G2承認・G3 PMレビュー完了・G4 PCテスト条件付き合格（PM 判定 2026-12-04）：Rules 検証37件合格、第1〜第6領域完了。push 済み（`aeb6b66`）。G4-i 完了（I-00〜I-10 合格、I-11 観察事項あり）、U-03 合格（既存証跡による確認）。G4 全体は条件付き合格（PM 判定 2026-12-05）。G4 最終記録の PM レビュー完了。G5 完了（PM判定 2026-12-05）） |
-| Phase 4 | 出欠回答機能 | **進行中**。4-B 実装＋Emulator ブラウザ確認：条件付き合格（PM 判定 2026-12-11）。未コミット・本番未反映。UI 実装B案：条件付き合格（PM 判定 2026-12-11）。apple-touch-icon C案の実装・文書更新：PM レビュー待ち（2026-12-11） |
+| Phase 4 | 出欠回答機能 | **進行中**。4-B 実装＋Emulator ブラウザ確認：条件付き合格（PM 判定 2026-12-11）。UI 実装B案：条件付き合格（PM 判定 2026-12-11）。テスト：Rules 29/29、UI 44/44、回帰 17/19（T9a・T9b は E-1）。コミット済み（`db8ab23`・`9fe2a13`・`afe898b`）。本番：Rules 公開済み（2026-12-11公開・時刻未確認）、Google・匿名認証とも有効。Push・GitHub Pages の公開は未実施（2026-12-11 時点） |
 | Phase 5 | 主催者向け管理画面 | **初期リリース対象外（将来課題）**（PM決定 2026-12-11） |
 | Phase 6 | 総合テスト・公開準備 | 未着手 |
 
