@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-labelledby="ksf-title">
+  <title id="ksf-title">強制さん</title>
+  <!--
+    強制さん ファビコン（16〜24px 用・最終SVG案）2026-12-11
+    ・16px では鉛筆が潰れるため省き、「白いカレンダー＋橙の丸」だけに単純化（前回提案のとおり）。
+    ・1px 単位の升目に合わせて描いている。
+  -->
+  <rect width="16" height="16" rx="3.5" fill="#1a8fcf"/>
+  <rect x="2.5" y="3.5" width="11" height="10" rx="2" fill="#fff"/>
+  <path d="M5.5 2v3M10.5 2v3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M2.5 6.5h11" stroke="#1a8fcf" stroke-width="1"/>
+  <circle cx="8" cy="10" r="2.2" fill="none" stroke="#f0803c" stroke-width="1.5"/>
+</svg>

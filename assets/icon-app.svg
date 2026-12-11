@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="180" height="180" role="img" aria-labelledby="ksi-title">
+  <title id="ksi-title">強制さん</title>
+  <!--
+    強制さん アプリアイコン（正方形・最終SVG案）2026-12-11
+    ・ホーム画面アイコン、OGPの小さい画像など、32px 以上の表示を想定。
+    ・ロゴのアイコン部分（独自のカレンダーと鉛筆）を水色の角丸正方形に置いたもの。
+  -->
+  <rect width="48" height="48" rx="10.5" fill="#1a8fcf"/>
+  <g transform="translate(4 6.8) scale(0.8)">
+    <rect x="4" y="10" width="30" height="30" rx="6" fill="#fff"/>
+    <path d="M12 5v9M26 5v9" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/>
+    <path d="M4 19h30" stroke="#1a8fcf" stroke-width="2.4"/>
+    <g fill="#1a8fcf">
+      <circle cx="11" cy="25.5" r="1.9"/><circle cx="19" cy="25.5" r="1.9"/><circle cx="27" cy="25.5" r="1.9"/>
+      <circle cx="11" cy="33" r="1.9"/><circle cx="27" cy="33" r="1.9"/>
+    </g>
+    <circle cx="19" cy="33" r="4.8" fill="none" stroke="#f0803c" stroke-width="2.8"/>
+    <g transform="translate(38 23) rotate(38)">
+      <rect x="-3.6" y="-12" width="7.2" height="16" rx="1.2" fill="#fff" stroke="#1a8fcf" stroke-width="1.8"/>
+      <path d="M-3.6 4L0 11.2L3.6 4Z" fill="#fff" stroke="#1a8fcf" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M-1.3 8.6L0 11.2L1.3 8.6Z" fill="#1a8fcf"/>
+      <path d="M-3.6 -8h7.2" stroke="#f0803c" stroke-width="2.2"/>
+    </g>
+  </g>
+</svg>

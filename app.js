@@ -7,6 +7,7 @@
  *   - 発令（Firestore への保存・更新）と、Q4 の保存状態管理（二重作成の防止）
  *   - ログイン画面・ログイン状態の表示・ログアウト
  *   - 共有URL（#event=<eventId>）の生成・解析と、閲覧画面での読み込み
+ *   - Phase 4-B：閲覧画面での出欠の回答（匿名認証）と回答一覧の表示
  *
  * Firebase との通信は firebase-service.js が行う。このファイルは firebase-service.js を
  * 動的 import() で読み込む（静的 import にすると、SDK を読み込めないときにこのファイル全体が動かなくなるため。Q7）。
@@ -1273,6 +1274,8 @@ function showEventFromStore(id) {
       setViewMode('content');
       renderAuthState();
       updateIssueButton();
+      resetResponseUi();
+      loadResponseList(id);
       var view = document.getElementById('screen-view');
       updateTitle(view);
       var heading = view.querySelector('h1');
@@ -1282,6 +1285,305 @@ function showEventFromStore(id) {
     });
   });
 }
+
+/* ============================================================
+ * 出欠の回答・回答一覧（Phase 4-B）
+ * ------------------------------------------------------------
+ * 回答者の確認は、firebase-service.js の回答者用の匿名認証（イベント管理用の Google 認証とは別）で行う。
+ * このファイルでは、回答者の UID（respondentUid）とログイン中の Google ユーザー（currentUser）を混同しない。
+ *   - 編集権限の判定（ownerCard 等）は currentUser だけを使う
+ *   - 「自分の回答」の判定は respondentUid だけを使う
+ * ============================================================ */
+
+var ANSWER_LABELS = { attending: '参加する', not_attending: '参加しない', undecided: '未定' };
+var ANSWER_ORDER = ['attending', 'not_attending', 'undecided'];
+var RESPONSE_NAME_MAX = 20;      // UTF-16 の単位数（Rules の size() と同じ数え方）
+var RESPONSE_COMMENT_MAX = 100;
+
+/**
+ * 名前・コメントに含めてはいけない文字（Rules 候補の hasNoForbiddenChars と同じ範囲）：
+ * Unicode の Cc（制御文字）・Cf（書式文字。Unicode 18.0.0）全体と、U+2028・U+2029。
+ */
+var FORBIDDEN_RANGES = [
+  [0x0000, 0x001F], [0x007F, 0x009F], [0x00AD, 0x00AD], [0x0600, 0x0605], [0x061C, 0x061C],
+  [0x06DD, 0x06DD], [0x070F, 0x070F], [0x0890, 0x0891], [0x08E2, 0x08E2], [0x180E, 0x180E],
+  [0x200B, 0x200F], [0x202A, 0x202E], [0x2060, 0x2064], [0x2066, 0x206F], [0xFEFF, 0xFEFF],
+  [0xFFF9, 0xFFFB], [0x110BD, 0x110BD], [0x110CD, 0x110CD], [0x13430, 0x1343F],
+  [0x1BCA0, 0x1BCA3], [0x1D173, 0x1D17A], [0xE0001, 0xE0001], [0xE0020, 0xE007F],
+  [0x2028, 0x2029]
+];
+
+function hasForbiddenChar(value) {
+  for (var i = 0; i < value.length; i++) {
+    var cp = value.codePointAt(i);
+    if (cp > 0xFFFF) {
+      i++;
+    }
+    for (var j = 0; j < FORBIDDEN_RANGES.length; j++) {
+      if (cp >= FORBIDDEN_RANGES[j][0] && cp <= FORBIDDEN_RANGES[j][1]) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+var responseForm = document.getElementById('response-form');
+var responseNameInput = document.getElementById('r-name');
+var responseCommentInput = document.getElementById('r-comment');
+var responseAnswerRadios = Array.prototype.slice.call(responseForm.querySelectorAll('input[name="answer"]'));
+var responseSaveButton = document.getElementById('btn-response-save');
+var responseStatus = document.getElementById('response-status');
+var responseList = document.getElementById('response-list');
+var responseSummary = document.getElementById('response-summary');
+var responseListStatus = document.getElementById('response-list-status');
+
+var respondentUid = null;      // 回答者用の匿名 UID（このブラウザで復元できた場合のみ）。Google の UID とは別
+var responses = [];            // 表示中のイベントの回答一覧
+var responsesEventId = null;   // responses を読み込んだイベントID
+var responseFormTouched = false; // 回答フォームを利用者が編集したか（編集中は自分の回答で上書きしない）
+var responseSaving = false;
+var responseListAttempt = 0;
+
+function readResponseForm() {
+  var checked = responseAnswerRadios.filter(function (r) { return r.checked; })[0];
+  return {
+    name: responseNameInput.value.trim(),
+    answer: checked ? checked.value : '',
+    comment: responseCommentInput.value.trim()
+  };
+}
+
+function validateResponse(values) {
+  var errors = {};
+  if (values.name === '') {
+    errors.name = 'お名前を入力してください。';
+  } else if (values.name.length > RESPONSE_NAME_MAX) {
+    errors.name = 'お名前は' + RESPONSE_NAME_MAX + '文字以内で入力してください。';
+  } else if (hasForbiddenChar(values.name)) {
+    errors.name = 'お名前に使えない文字（改行・制御文字・書式文字など）が含まれています。';
+  }
+  if (ANSWER_ORDER.indexOf(values.answer) === -1) {
+    errors.answer = '「参加する」「参加しない」「未定」のどれかを選んでください。';
+  }
+  if (values.comment.length > RESPONSE_COMMENT_MAX) {
+    errors.comment = 'コメントは' + RESPONSE_COMMENT_MAX + '文字以内で入力してください。';
+  } else if (hasForbiddenChar(values.comment)) {
+    errors.comment = 'コメントに使えない文字（改行・制御文字・書式文字など）が含まれています。';
+  }
+  return errors;
+}
+
+function showResponseErrors(errors) {
+  [['name', 'r-name-error', responseNameInput], ['answer', 'r-answer-error', null], ['comment', 'r-comment-error', responseCommentInput]].forEach(function (item) {
+    var el = document.getElementById(item[1]);
+    var message = errors[item[0]] || '';
+    el.textContent = message;
+    el.hidden = !message;
+    if (item[2]) {
+      if (message) {
+        item[2].setAttribute('aria-invalid', 'true');
+      } else {
+        item[2].removeAttribute('aria-invalid');
+      }
+    }
+  });
+}
+
+function findMyResponse() {
+  if (!respondentUid) {
+    return null;
+  }
+  return responses.filter(function (r) { return r.uid === respondentUid; })[0] || null;
+}
+
+/** 自分の回答があれば、フォームに入れる（利用者が編集中のときは上書きしない）。 */
+function fillMyResponse() {
+  var mine = findMyResponse();
+  responseSaveButton.textContent = mine ? '回答を変更する' : '回答する';
+  if (!mine || responseFormTouched) {
+    return;
+  }
+  responseNameInput.value = mine.name;
+  responseCommentInput.value = mine.comment;
+  responseAnswerRadios.forEach(function (r) {
+    r.checked = r.value === mine.answer;
+  });
+}
+
+function renderResponses() {
+  while (responseList.firstChild) {
+    responseList.removeChild(responseList.firstChild);
+  }
+  var sorted = responses.slice().sort(function (a, b) { return a.createdAt - b.createdAt; });
+  var counts = { attending: 0, not_attending: 0, undecided: 0 };
+  sorted.forEach(function (r) {
+    counts[r.answer]++;
+    var li = document.createElement('li');
+    li.className = 'response-item';
+    var head = document.createElement('p');
+    head.className = 'response-head';
+    var name = document.createElement('span');
+    name.className = 'response-name';
+    name.textContent = r.name;
+    head.appendChild(name);
+    if (respondentUid && r.uid === respondentUid) {
+      var me = document.createElement('span');
+      me.className = 'response-me';
+      me.textContent = '（あなた）';
+      head.appendChild(me);
+    }
+    var answer = document.createElement('span');
+    answer.className = 'response-answer response-answer-' + r.answer;
+    answer.textContent = ANSWER_LABELS[r.answer];
+    head.appendChild(answer);
+    li.appendChild(head);
+    if (r.comment) {
+      var comment = document.createElement('p');
+      comment.className = 'response-comment';
+      comment.textContent = r.comment;
+      li.appendChild(comment);
+    }
+    responseList.appendChild(li);
+  });
+  // 件数の行：「参加する 1人」などの項目ごとに改行しない span にする（320px で項目名の途中で折り返さないため）。
+  // 表示される文字列は従来どおり「参加する 1人・参加しない 1人・未定 2人」。
+  responseSummary.textContent = '';
+  if (sorted.length) {
+    ANSWER_ORDER.forEach(function (key, i) {
+      if (i > 0) responseSummary.appendChild(document.createTextNode('・'));
+      var part = document.createElement('span');
+      part.className = 'response-summary-item';
+      part.textContent = ANSWER_LABELS[key] + ' ' + counts[key] + '人';
+      responseSummary.appendChild(part);
+    });
+  } else {
+    responseSummary.textContent = 'まだ回答はありません。';
+  }
+  fillMyResponse();
+}
+
+/** 別のイベントを表示するときに、回答欄と一覧を空にする。 */
+function resetResponseUi() {
+  ++responseListAttempt;
+  responses = [];
+  responsesEventId = null;
+  responseFormTouched = false;
+  responseForm.reset();
+  showResponseErrors({});
+  setStatus(responseStatus, null);
+  setStatus(responseListStatus, null);
+  responseSaveButton.disabled = responseSaving;
+  renderResponses();
+  responseSummary.textContent = '';
+}
+
+function loadResponseList(eventId) {
+  if (!fb || !eventId) {
+    return;
+  }
+  var attempt = ++responseListAttempt;
+  setStatus(responseListStatus, 'info', '回答一覧を読み込んでいます…');
+  withTimeout(fb.loadResponses(eventId), TIMEOUT_MS).then(function (result) {
+    if (attempt !== responseListAttempt || eventId !== viewEventId) {
+      return;
+    }
+    if (result.timeout || !result.ok) {
+      if (!result.timeout) {
+        logError('loadResponses', result.error);
+      }
+      var kind = result.timeout || (result.error && result.error.kind === 'network') ? 'network' : 'other';
+      setStatus(responseListStatus, 'error', '回答一覧を読み込めませんでした。' + messageFor(kind),
+        [{ label: '再試行', onClick: function () { loadResponseList(eventId); } }]);
+      return;
+    }
+    responses = result.value;
+    responsesEventId = eventId;
+    setStatus(responseListStatus, null);
+    renderResponses();
+  });
+}
+
+var RESPONSE_ERROR_TEXT = {
+  'respondent-unsupported': 'このブラウザでは回答を保存できません（必要な機能が使えません）。最新版のブラウザでお試しください。',
+  'respondent-storage': 'このブラウザに回答者の情報を保存できないため、回答を保存しませんでした。プライベートブラウズを解除するか、サイトのデータの保存を許可してから、ページを再読み込みしてください。',
+  'respondent-lost': 'このブラウザで以前に回答したときの情報を確認できなかったため、回答を保存しませんでした。ほかのタブで強制さんを開いている場合は、少し待ってからもう一度お試しください。',
+  'respondent-mismatch': '回答者の確認ができなかったため、回答を保存しませんでした。ページを再読み込みしてから、もう一度お試しください。',
+  'permission': '回答を保存できませんでした。イベントが存在しないか、入力内容が正しくありません。'
+};
+
+function saveMyResponse() {
+  if (responseSaving || !viewEventId || viewHasError) {
+    return;
+  }
+  var values = readResponseForm();
+  var errors = validateResponse(values);
+  showResponseErrors(errors);
+  if (errors.name || errors.answer || errors.comment) {
+    if (errors.name) {
+      responseNameInput.focus();
+    } else if (errors.answer) {
+      responseAnswerRadios[0].focus();
+    } else {
+      responseCommentInput.focus();
+    }
+    return;
+  }
+  if (!fb) {
+    setStatus(responseStatus, 'error', messageFor('unavailable'), [RELOAD_ACTION], RELOAD_NOTE);
+    return;
+  }
+  var eventId = viewEventId;
+  responseSaving = true;
+  responseSaveButton.disabled = true;
+  setStatus(responseStatus, 'info', '保存しています…');
+  withTimeout(fb.saveResponse(eventId, values), TIMEOUT_MS).then(function (result) {
+    responseSaving = false;
+    responseSaveButton.disabled = false;
+    if (eventId !== viewEventId) {
+      return;
+    }
+    if (result.timeout) {
+      setStatus(responseStatus, 'error', '通信に時間がかかっています。しばらくしてから「一覧を更新」を押して、回答が保存されたか確認してください。');
+      return;
+    }
+    if (!result.ok) {
+      logError('saveResponse', result.error);
+      var kind = result.error && result.error.kind;
+      setStatus(responseStatus, 'error', RESPONSE_ERROR_TEXT[kind] || messageFor(kind));
+      return;
+    }
+    respondentUid = result.value.uid;
+    responseFormTouched = false;
+    setStatus(responseStatus, 'info', result.value.created
+      ? '回答しました。この端末・このブラウザからなら、あとで変更できます。'
+      : '回答を変更しました。');
+    loadResponseList(eventId);
+  });
+}
+
+/** 回答者用の匿名 UID が変わった（復元・ほかのタブでの回答など）ときに、一覧の「（あなた）」とフォームを合わせる。 */
+function onRespondentChanged(uid) {
+  respondentUid = uid;
+  renderResponses();
+  if (!responses.length && responsesEventId === null) {
+    responseSummary.textContent = '';
+  }
+}
+
+responseSaveButton.addEventListener('click', saveMyResponse);
+responseForm.addEventListener('submit', function (event) {
+  event.preventDefault();
+});
+responseForm.addEventListener('input', function () {
+  responseFormTouched = true;
+});
+responseForm.addEventListener('change', function () {
+  responseFormTouched = true;
+});
+document.getElementById('btn-response-reload').addEventListener('click', function () {
+  loadResponseList(viewEventId);
+});
 
 /* ============================================================
  * ログイン画面
@@ -1407,6 +1709,8 @@ function showSavedEvent() {
   setViewMode('content');
   renderAuthState();
   showScreen('screen-view');
+  resetResponseUi();
+  loadResponseList(currentEventId);
 }
 
 document.getElementById('btn-to-confirm').addEventListener('click', goToConfirm);
@@ -1451,6 +1755,7 @@ function init() {
     fb = module;
     firebaseAvailable = true;
     module.watchAuthState(onAuthChanged);
+    module.watchRespondent(onRespondentChanged);
     return true;
   }, function (error) {
     console.warn('[強制さん] firebase-service.js を読み込めませんでした:', error && error.message);

@@ -1,31 +1,71 @@
 /* =========================================================
-   強制さん — styles.css（Phase 1）
+   強制さん — styles.css
    モバイルファースト。320px〜PCまで。外部フォント・外部画像なし。
+   2026-12-11 UI実装：配色を水色系B案に変更（PM-KYOSEI-20261211-UI-IMPLEMENT-B-01）。
+   ・配色の元：/Users/i_mak/kyosei-san-logo-color-20261211/compare-mock/b/theme.css
+   ・回答3択の元：同 compare-mock/common/choice-button.css
+   ・ロゴ：assets/ の最終SVG（描き直しなし）
    ========================================================= */
 
 :root {
-  --c-bg: #fff8ef;
+  /* 背景・カード：ごく薄い水色の背景に白いカード */
+  --c-bg: #f1f7fb;
   --c-surface: #ffffff;
-  --c-surface-muted: #fbf1e4;
-  --c-text: #2b2118;
-  --c-text-sub: #5c4d40;
-  --c-border: #e5d6c3;
-  --c-primary: #b5480f;        /* 白文字とのコントラスト 4.5:1 以上 */
-  --c-primary-hover: #943a0b;
-  --c-primary-soft: #ffe6d3;
-  --c-free: #1f6b45;           /* 「欠席自由」用の緑 */
-  --c-free-bg: #e6f5ec;
+  --c-surface-muted: #e8f2f9;
+  --c-text: #1b2a35;           /* 白地で 約15:1 */
+  --c-text-sub: #4a5d6b;       /* 白地で 約6.8:1 */
+  --c-border: #cfe0ec;
+  --c-input-border: #7893a6;   /* 入力欄の枠（白地に対して 約3.2:1） */
+  /* 主ボタン：ロゴより一段濃い青（白文字 約5.2:1） */
+  --c-primary: #1572ad;
+  --c-primary-hover: #0f5a8a;
+  --c-primary-soft: #dcedf8;
+  --c-primary-tint: #eef6fc;
+  --c-logo: #1a8fcf;           /* ロゴの水色（帯・線など装飾だけに使う。白文字には使わない） */
+  --c-accent: #a8480f;         /* 橙の差し色（文字用） */
+  --c-accent-bg: #fff0e4;
+  --c-free: #1f6b45;           /* 「欠席自由」用の緑（意味を保つため維持） */
+  --c-free-bg: #e9f7ef;
   --c-warn: #8a4b00;
   --c-warn-bg: #fff2d6;
-  --c-info-bg: #eef3fb;
-  --c-info: #2a4a7a;
-  --c-focus: #1a5fd0;
+  --c-info-bg: #f3f5f7;        /* 画面全体が青系なので、お知らせは灰色系 */
+  --c-info: #34495a;
+  --c-focus: #c2410c;          /* 主ボタンの青と区別するため、濃い橙の枠 */
   --c-error: #b3261e;          /* エラー文字（白背景・淡赤背景で 4.5:1 以上） */
   --c-error-bg: #fdecea;
 
+  /* 回答の色（緑は「欠席自由」専用のため、回答には使わない） */
+  --c-ans-yes: #b5480f;        /* 参加する：テラコッタ */
+  --c-ans-yes-text: #943a0b;
+  --c-ans-yes-bg: #ffe6d3;
+  --c-ans-no: #4f5b66;         /* 参加しない：青みのグレー */
+  --c-ans-no-bg: #edf0f3;
+  --c-ans-maybe: #6b4a00;      /* 未定：淡い黄の上の濃い茶 */
+  --c-ans-maybe-bg: #fff2d6;
+  --c-ans-maybe-border: #d9a441;
+
+  /* 回答3択ボタン：未選択（薄い背景＋はっきりした枠） */
+  --cb-yes-bg: #ffe6d3;
+  --cb-yes-border: #c8733f;
+  --cb-yes-text: #943a0b;
+  --cb-no-bg: #edf0f3;
+  --cb-no-border: #7d8a96;
+  --cb-no-text: #45515c;
+  --cb-maybe-bg: #fff2d6;
+  --cb-maybe-border: #b07d10;
+  --cb-maybe-text: #6b4a00;
+  /* 回答3択ボタン：選択中（濃い背景＋白文字） */
+  --cb-yes-on: #b5480f;
+  --cb-yes-on-border: #7a2f07;
+  --cb-no-on: #4f5b66;
+  --cb-no-on-border: #2e363e;
+  --cb-maybe-on: #8a5a00;
+  --cb-maybe-on-border: #5c3c00;
+
   --radius: 14px;
   --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(60, 40, 20, 0.06), 0 4px 12px rgba(60, 40, 20, 0.05);
+  --shadow: 0 1px 2px rgba(20, 60, 90, 0.07), 0 4px 12px rgba(20, 60, 90, 0.06);
+  --tap: 44px;
 
   --font: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
     "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
@@ -113,6 +153,7 @@ main.container {
 /* ---------- ヘッダー・フッター ---------- */
 .site-header {
   background: var(--c-surface);
+  border-top: 4px solid var(--c-logo);
   border-bottom: 1px solid var(--c-border);
 }
 
@@ -120,31 +161,31 @@ main.container {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   min-height: 56px;
 }
 
+/* ヘッダーのロゴ（トップへ戻るボタン）。タップ領域 44px 以上 */
 .site-title {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
   background: none;
   border: 0;
-  padding: 8px 4px;
-  margin-left: -4px;
+  padding: 4px 2px;
+  margin-left: -2px;
+  min-height: var(--tap);
   font: inherit;
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--c-primary);
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
-.phase-badge {
-  font-size: 0.75rem;
-  color: var(--c-text-sub);
-  border: 1px dashed var(--c-border);
-  border-radius: 999px;
-  padding: 2px 10px;
-  white-space: nowrap;
+/* ロゴ：assets/logo-header.svg（318×100）を高さ 40px（幅 約127px）で表示。320px 幅では 36px */
+.logo-img {
+  display: block;
+  height: 40px;
+  width: auto;
 }
 
 .site-footer {
@@ -158,26 +199,39 @@ main.container {
 /* ---------- トップのヒーロー ---------- */
 .hero {
   text-align: center;
-  padding: 16px 0 4px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-top: 6px solid var(--c-logo);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 16px 18px;
 }
 
 .hero-kicker {
   display: inline-block;
   font-size: 0.85rem;
-  color: var(--c-primary);
-  background: var(--c-primary-soft);
+  color: var(--c-accent);
+  background: var(--c-accent-bg);
   border-radius: 999px;
   padding: 2px 12px;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 
 .hero h1 {
-  font-size: 2.4rem;
-  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+/* トップのロゴ：assets/logo-top.svg（344×106）を最大幅 280px で表示 */
+.hero-logo {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  margin: 0 auto;
 }
 
 .hero-lead {
-  margin-top: 8px;
+  margin-top: 12px;
   color: var(--c-text-sub);
 }
 
@@ -205,6 +259,12 @@ main.container {
 
 .card h2 + * {
   margin-top: 0;
+}
+
+/* 見出し：左に水色の短い線をつけ、カードの中の区切りを分かりやすくする */
+.card > h2 {
+  padding-left: 10px;
+  border-left: 4px solid var(--c-logo);
 }
 
 .list {
@@ -245,9 +305,11 @@ main.container {
   flex-shrink: 0;
 }
 
+/* 欠席は自由です：緑を維持。青い背景の上でも別の意味のカードと分かるように左端を太くする */
 .notice-free {
   background: var(--c-free-bg);
   border-color: var(--c-free);
+  border-left-width: 6px;
   color: #17402b;
 }
 
@@ -260,9 +322,11 @@ main.container {
   background: var(--c-free);
 }
 
+/* 入力しないでください：白地＋黄色の枠（左端を太く） */
 .notice-warn {
-  background: var(--c-warn-bg);
-  border-color: #e3b45c;
+  background: var(--c-surface);
+  border: 1.5px solid #e3b45c;
+  border-left-width: 6px;
   color: #4a3000;
 }
 
@@ -274,9 +338,11 @@ main.container {
   background: var(--c-warn);
 }
 
+/* お知らせ：灰色系＋左に濃い線（青い画面の中で埋もれないように） */
 .notice-info {
   background: var(--c-info-bg);
-  border-color: #b9cbe6;
+  border-color: #c5d0d9;
+  border-left: 5px solid var(--c-info);
   color: var(--c-info);
 }
 
@@ -310,6 +376,7 @@ main.container {
   gap: 18px;
 }
 
+/* 入力欄：白・平ら（回答3択ボタンと見分けられるように、影や厚みはつけない） */
 input[type="text"],
 input[type="date"],
 input[type="time"] {
@@ -321,7 +388,7 @@ input[type="time"] {
   font-size: 16px; /* iOS の自動ズーム防止 */
   color: var(--c-text);
   background: var(--c-surface);
-  border: 1.5px solid #c9b59d;
+  border: 1.5px solid var(--c-input-border);
   border-radius: var(--radius-sm);
   appearance: none;
   -webkit-appearance: none;
@@ -401,7 +468,7 @@ input[aria-invalid="true"] {
 .tag-optional {
   color: var(--c-text-sub);
   background: transparent;
-  border: 1px solid #b9a58c;
+  border: 1px solid #8aa3b5;
 }
 
 .fieldset {
@@ -416,6 +483,7 @@ input[aria-invalid="true"] {
   padding: 0;
 }
 
+/* メッセージの選択肢・安全確認：選んだものが分かるカード型 */
 .choices {
   display: grid;
   gap: 8px;
@@ -449,7 +517,101 @@ input[aria-invalid="true"] {
 .choice:has(input:checked),
 .check:has(input:checked) {
   border-color: var(--c-primary);
-  background: #fff4eb;
+  background: var(--c-primary-tint);
+}
+
+/* 選択中のメッセージは枠を太く・文字を太く（色だけに頼らない）。padding で枠の太さの差を吸収 */
+.choice:has(input:checked) {
+  border-width: 3px;
+  padding: 10.5px 12.5px;
+  font-weight: 700;
+}
+
+/* ---------- 回答3択（参加する／参加しない／未定） ----------
+   見た目はボタン、中身はラジオボタン（input[name="answer"] は app.js がそのまま使う）。
+   ・未選択：色つきの背景＋はっきりした枠＋下側の厚み（押せるボタンの形）。白く平らな入力欄と区別できる。
+   ・選択中：濃い背景＋白文字＋太い濃い枠＋押し込まれた形＋右上の「✓」（色だけに頼らない）。 */
+.answer-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.answer-opt {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.answer-opt input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.answer-opt span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  border: 2px solid;
+  font-weight: 700;
+  font-size: 0.98rem;
+  text-align: center;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 0 var(--cb-shadow, rgba(0, 0, 0, 0.15));
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.answer-yes span   { background: var(--cb-yes-bg);   border-color: var(--cb-yes-border);   color: var(--cb-yes-text);   --cb-shadow: var(--cb-yes-border); }
+.answer-no span    { background: var(--cb-no-bg);    border-color: var(--cb-no-border);    color: var(--cb-no-text);    --cb-shadow: var(--cb-no-border); }
+.answer-maybe span { background: var(--cb-maybe-bg); border-color: var(--cb-maybe-border); color: var(--cb-maybe-text); --cb-shadow: var(--cb-maybe-border); }
+
+.answer-opt:hover span { filter: brightness(0.97); }
+.answer-opt:active span { transform: translateY(2px); box-shadow: 0 1px 0 0 var(--cb-shadow); }
+
+.answer-opt input:checked + span {
+  border-width: 3px;
+  color: #fff;
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2px #fff, 0 1px 0 0 var(--cb-shadow);
+  padding: 5px 3px;
+}
+
+.answer-yes   input:checked + span { background: var(--cb-yes-on);   border-color: var(--cb-yes-on-border);   --cb-shadow: var(--cb-yes-on-border); }
+.answer-no    input:checked + span { background: var(--cb-no-on);    border-color: var(--cb-no-on-border);    --cb-shadow: var(--cb-no-on-border); }
+.answer-maybe input:checked + span { background: var(--cb-maybe-on); border-color: var(--cb-maybe-on-border); --cb-shadow: var(--cb-maybe-on-border); }
+
+/* チェックマーク：右上の角に白い丸＋✓（文字の幅を使わないので、狭い幅でもはみ出さない） */
+.answer-opt input:checked + span::after {
+  content: "✓";
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px solid var(--cb-shadow);
+  color: var(--cb-shadow);
+  font-size: 0.85rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.answer-opt input:focus-visible + span {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
 }
 
 /* ---------- 安全確認 ---------- */
@@ -522,14 +684,15 @@ input[aria-invalid="true"] {
   text-align: center;
   background: var(--c-surface);
   border: 1px solid var(--c-border);
+  border-top: 6px solid var(--c-logo);
   border-radius: var(--radius);
-  padding: 24px 16px;
+  padding: 22px 16px;
   box-shadow: var(--shadow);
 }
 
 .event-kicker {
   font-size: 0.85rem;
-  color: var(--c-primary);
+  color: var(--c-accent);
   font-weight: 700;
 }
 
@@ -548,9 +711,10 @@ input[aria-invalid="true"] {
   color: var(--c-primary);
 }
 
+/* メッセージ：薄い水色 */
 .message-card {
-  background: var(--c-primary-soft);
-  border-color: #f2c4a1;
+  background: #e3f1fb;
+  border-color: #a9cfe8;
 }
 
 .message-text {
@@ -598,7 +762,7 @@ input[aria-invalid="true"] {
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #fff4eb;
+  background: var(--c-primary-tint);
 }
 
 .btn-link {
@@ -609,9 +773,9 @@ input[aria-invalid="true"] {
 }
 
 .btn:disabled {
-  background: #ece4da;
-  color: #7a6d60;
-  border-color: #d6cabb;
+  background: #e3e9ee;
+  color: #4f5f6b;
+  border-color: #a9b8c4;
   border-style: dashed;
   cursor: not-allowed;
 }
@@ -648,9 +812,22 @@ input[aria-invalid="true"] {
   .safety {
     padding: 22px 24px;
   }
+}
 
-  .hero h1 {
-    font-size: 2.8rem;
+/* 360px 未満（320px など） */
+@media (max-width: 359px) {
+  .logo-img {
+    height: 36px;
+  }
+
+  /* 回答の3択は縦に並べる（「参加しない」のはみ出し防止）。高さ 48px 以上を維持 */
+  .answer-group {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .answer-opt span {
+    min-height: 48px;
   }
 }
 
@@ -669,6 +846,7 @@ input[aria-invalid="true"] {
   flex-wrap: wrap;
   gap: 6px 10px;
   min-width: 0;
+  margin-left: auto; /* 320px 幅で2行目に回ったときも右寄せを保つ */
 }
 
 .account {
@@ -697,19 +875,20 @@ input[aria-invalid="true"] {
   border: 1px solid var(--c-primary);
   border-radius: 999px;
   padding: 4px 12px;
-  min-height: 32px;
+  min-height: var(--tap);
   cursor: pointer;
   white-space: nowrap;
 }
 
 .btn-logout:hover {
-  background: #fff4eb;
+  background: var(--c-primary-tint);
 }
 
 /* ---------- Phase 3：保存・読み込みの状態表示 ---------- */
 .op-status {
   background: var(--c-info-bg);
   color: var(--c-info);
+  border: 1px solid #c5d0d9;
   border-radius: var(--radius-sm);
   padding: 12px 14px;
 }
@@ -717,6 +896,7 @@ input[aria-invalid="true"] {
 .op-status.is-error {
   background: var(--c-error-bg);
   color: var(--c-error);
+  border-color: var(--c-error);
 }
 
 .op-status-text {
@@ -737,4 +917,98 @@ input[aria-invalid="true"] {
 
 #view-content > * + * {
   margin-top: 16px;
+}
+
+/* ---------- 回答の公開範囲（常時表示・折りたたまない） ---------- */
+#response-privacy {
+  border-left: 5px solid var(--c-info);
+}
+
+/* ---------- 回答一覧（Phase 4-B） ---------- */
+.response-summary {
+  font-weight: 700;
+}
+
+/* 「参加する 1人」などの項目の途中では折り返さない（項目の区切り「・」の後で折り返す） */
+.response-summary-item {
+  white-space: nowrap;
+}
+
+.response-list {
+  list-style: none;
+  padding: 0;
+}
+
+.response-item {
+  padding: 10px 8px;
+  border-top: 1px solid var(--c-border);
+}
+
+.response-item:first-child {
+  border-top: 0;
+}
+
+/* 自分の回答の行：薄い水色の背景 */
+.response-item:has(.response-me) {
+  background: var(--c-primary-tint);
+  border-radius: var(--radius-sm);
+}
+
+.response-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.response-name {
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.response-me {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--c-text-sub);
+}
+
+/* 回答の3種類のバッジ：背景色・枠・文字色を変え、文字（参加する／参加しない／未定）でも区別できる */
+.response-answer {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+  background: var(--c-surface-muted);
+  color: var(--c-text);
+  border: 1.5px solid var(--c-border);
+}
+
+.response-answer-attending {
+  background: var(--c-ans-yes-bg);
+  color: var(--c-ans-yes-text);
+  border-color: #e9b48e;
+}
+
+.response-answer-not_attending {
+  background: var(--c-ans-no-bg);
+  color: var(--c-ans-no);
+  border-color: #b8c2cc;
+}
+
+.response-answer-undecided {
+  background: var(--c-ans-maybe-bg);
+  color: var(--c-ans-maybe);
+  border-color: var(--c-ans-maybe-border);
+}
+
+.response-comment {
+  margin-top: 4px;
+  font-size: 0.92rem;
+  color: var(--c-text-sub);
+  overflow-wrap: anywhere;
 }

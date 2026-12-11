@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="強制さん：主催者が日時を決めて共有する、ジョーク版のイベント告知アプリ。欠席は自由です。">
   <title>強制さん</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png" sizes="180x180">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -15,17 +17,17 @@
     - 共有URLは <アプリのURL>#event=<eventId>。閲覧画面以外では hash を削除する（history.replaceState）。
     - 確認・完了・閲覧画面の内容は、data-field / data-row を目印に app.js が表示する（textContent のみ）。
     - イベントは Firebase（Cloud Firestore）に保存する。Firebase との通信は firebase-service.js が行う。
+    - Phase 4-B：閲覧画面に出欠の回答フォーム・回答一覧・公開範囲の説明を追加（回答者は匿名認証）。
     - メッセージの画面表示名称は未決定。仮表記箇所には data-label="message" を付けている。
   -->
   <header class="site-header">
     <div class="container">
-      <button type="button" class="site-title" data-goto="screen-top" aria-label="強制さん トップへ戻る">強制さん</button>
+      <button type="button" class="site-title" data-goto="screen-top" aria-label="強制さん トップへ戻る"><img class="logo-img" src="assets/logo-header.svg" alt="" width="127" height="40"></button>
       <div class="header-right">
         <div class="account" id="account" hidden>
           <span class="account-name" id="account-name"></span>
           <button type="button" class="btn-logout" id="btn-logout">ログアウト</button>
         </div>
-        <span class="phase-badge">Phase 3 開発版</span>
       </div>
     </div>
   </header>
@@ -36,7 +38,7 @@
     <section id="screen-top" class="screen" aria-labelledby="h-top">
       <div class="hero">
         <p class="hero-kicker">調整しない、ジョーク版イベント告知</p>
-        <h1 id="h-top" tabindex="-1">強制さん</h1>
+        <h1 id="h-top" tabindex="-1"><img class="hero-logo" src="assets/logo-top.svg" alt="強制さん" width="280" height="86"></h1>
         <p class="hero-lead">
           日時は主催者が決めました。<br>
           あとは「発令」してURLを送るだけ。
@@ -53,7 +55,7 @@
         <ul class="list">
           <li>主催者がイベントの日時を決めて、URLで共有します。</li>
           <li>日程調整はしません。日時は主催者が決めます。</li>
-          <li>受け取った人はURLを開いて見るだけ。ログインやアプリのインストールは不要です（発令する人は Google アカウントでのログインが必要です）。</li>
+          <li>受け取った人はURLを開いて見るだけ。出欠（参加する／参加しない／未定）を回答することもできます。ログインやアプリのインストールは不要です（発令する人は Google アカウントでのログインが必要です）。</li>
           <li>欠席した人に向けて、ネコ写真やお菓子紹介など、相手が喜ぶ軽いメッセージを定型文から選んで添えられます。</li>
         </ul>
       </div>
@@ -265,6 +267,61 @@
         <div class="card message-card">
           <h2><span data-label="message">【名称未定】</span></h2>
           <p class="message-text" data-field="message"></p>
+        </div>
+
+        <!-- Phase 4-B：出欠の回答（回答者は匿名認証。Google ログインは不要） -->
+        <div class="card" id="response-card">
+          <h2 id="h-response">出欠の回答</h2>
+          <p class="help">回答は任意です。回答しなくても、不利益はいっさいありません。</p>
+          <form class="form" id="response-form" novalidate aria-labelledby="h-response">
+            <fieldset class="field fieldset">
+              <legend>回答 <span class="tag tag-required">必須</span></legend>
+              <p class="error" id="r-answer-error" hidden></p>
+              <div class="answer-group">
+                <label class="answer-opt answer-yes"><input type="radio" name="answer" value="attending"><span>参加する</span></label>
+                <label class="answer-opt answer-no"><input type="radio" name="answer" value="not_attending"><span>参加しない</span></label>
+                <label class="answer-opt answer-maybe"><input type="radio" name="answer" value="undecided"><span>未定</span></label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="r-name">お名前 <span class="tag tag-required">必須</span></label>
+              <input type="text" id="r-name" name="name" maxlength="20" required autocomplete="off" aria-describedby="r-name-help">
+              <p class="error" id="r-name-error" hidden></p>
+              <p class="help" id="r-name-help">20文字以内。ニックネームでかまいません。</p>
+            </div>
+            <div class="field">
+              <label for="r-comment">コメント <span class="tag tag-optional">任意</span></label>
+              <input type="text" id="r-comment" name="comment" maxlength="100" autocomplete="off" aria-describedby="r-comment-help">
+              <p class="error" id="r-comment-error" hidden></p>
+              <p class="help" id="r-comment-help">100文字以内。未入力でもかまいません。</p>
+            </div>
+            <div class="op-status" id="response-status" aria-live="polite" hidden></div>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="btn-response-save">回答する</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>回答一覧</h2>
+          <p class="response-summary" id="response-summary"></p>
+          <div class="op-status" id="response-list-status" aria-live="polite" hidden></div>
+          <ul class="response-list" id="response-list"></ul>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary" id="btn-response-reload">一覧を更新</button>
+          </div>
+        </div>
+
+        <div class="card card-muted" id="response-privacy">
+          <h2>回答の公開範囲について</h2>
+          <ul class="list">
+            <li>回答一覧は、このイベントの URL を知っている人なら誰でも、ログインなしで見られます。</li>
+            <li>回答すると、お名前・回答（参加する／参加しない／未定）・コメント・登録日時・更新日時が、Google が提供する Firebase のデータベース（Firestore）に保存されます。画面に表示していない登録日時・更新日時と、回答者を区別するための識別番号（匿名の Firebase UID）も、URL を知っている人がデータとして取得できます。</li>
+            <li>メールアドレスや電話番号は入力不要です。本名ではなくニックネームでもかまいません。個人情報や秘密の情報はコメントに書かないでください。</li>
+            <li>回答者の確認には、Google ログインではなく「匿名認証」を使います。回答したときに、このブラウザに匿名の識別番号が保存されます。</li>
+            <li>回答をあとから変更できるのは、回答したときと同じ端末・同じブラウザで、その識別番号が残っている場合だけです。別の端末やブラウザ、プライベートブラウズ、ブラウザのデータを削除した後などは変更できません（新しく回答すると、別の回答として一覧に追加されます）。</li>
+            <li>回答は、本人も含めて削除できません。ほかの人の回答を変更・削除することもできません。</li>
+          </ul>
         </div>
 
         <div class="card card-muted" id="owner-card" hidden>

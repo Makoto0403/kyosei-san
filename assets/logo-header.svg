@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318 100" width="318" height="100" role="img" aria-labelledby="ksh-title">
+  <title id="ksh-title">強制さん</title>
+  <!--
+    強制さん ロゴ（ヘッダー用・最終SVG案）2026-12-11
+    ・A案（水色の板＋白い丸い文字＋独自のカレンダーと鉛筆）。
+    ・文字はフォントを使わず、線（丸い端・丸い角）で描いた図形。どの環境でも同じ形で表示される。
+    ・外部画像・外部フォント・外部ライブラリなし。本家ロゴ・アイコンのトレースなし。
+    ・ヘッダー用：高さ 28〜44px 程度での表示を想定。アイコンは小さくても潰れにくいよう、線を太く・点を大きくしている。
+    ・色：板 #1a8fcf（白文字 約3.6:1）／差し色 #f0803c
+  -->
+  <rect width="318" height="100" rx="20" fill="#1a8fcf"/>
+
+  <!-- アイコン（48グリッド → 76） -->
+  <g transform="translate(12 16) scale(1.5833)">
+    <rect x="4" y="10" width="30" height="30" rx="6" fill="#fff"/>
+    <path d="M12 5v9M26 5v9" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M4 19h30" stroke="#1a8fcf" stroke-width="2.6"/>
+    <g fill="#1a8fcf">
+      <circle cx="11" cy="26.5" r="2.1"/><circle cx="27" cy="26.5" r="2.1"/>
+      <circle cx="11" cy="34" r="2.1"/>
+    </g>
+    <circle cx="20.5" cy="31" r="5.2" fill="none" stroke="#f0803c" stroke-width="3"/>
+    <g transform="translate(38 23) rotate(38)">
+      <rect x="-3.8" y="-12.5" width="7.6" height="16.5" rx="1.4" fill="#fff" stroke="#1a8fcf" stroke-width="2"/>
+      <path d="M-3.8 4L0 11.5L3.8 4Z" fill="#fff" stroke="#1a8fcf" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M-1.4 8.7L0 11.5L1.4 8.7Z" fill="#1a8fcf"/>
+      <path d="M-3.8 -8h7.6" stroke="#f0803c" stroke-width="2.4"/>
+    </g>
+  </g>
+
+  <!-- 文字「強制さん」（100の升目で描画 → 0.56倍） -->
+  <g transform="translate(96 22) scale(0.56)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="11.5">
+      <!-- 強 -->
+      <path d="M8 12H34V36H12V60H38V82Q38 94 24 92"/>
+      <path d="M70 3Q64 12 56 20L88 18"/>
+      <path d="M81 9L92 19"/>
+      <path d="M54 36H94V58H54Z"/>
+      <path d="M74 36V86"/>
+      <path d="M52 88L96 84"/>
+      <path d="M86 76L95 86"/>
+      <!-- 制 -->
+      <g transform="translate(110 0)">
+        <path d="M17 4L10 18"/>
+        <path d="M10 20H50"/>
+        <path d="M4 38H54"/>
+        <path d="M30 4V94"/>
+        <path d="M10 56V82"/>
+        <path d="M10 56H50V78Q50 84 44 84"/>
+        <path d="M71 16V68"/>
+        <path d="M90 4V82Q90 93 78 92"/>
+      </g>
+    </g>
+    <g stroke-width="13.4">
+      <!-- さ -->
+      <g transform="translate(204 12) scale(0.86)">
+        <path d="M16 32L82 25"/>
+        <path d="M40 8L64 58"/>
+        <path d="M34 64Q24 80 42 86Q54 90 74 88"/>
+      </g>
+      <!-- ん -->
+      <g transform="translate(282 12) scale(0.86)">
+        <path d="M50 8L16 92Q30 50 46 50Q58 50 58 72Q58 90 72 90Q84 90 92 70"/>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,6 +1,9 @@
 /*
- * 強制さん — firebase-service.js（Phase 3）
+ * 強制さん — firebase-service.js（Phase 3、Phase 4-B で回答機能を追加）
  * 役割：Firebase の初期化、Authentication（Google ログイン）、Firestore（イベントの作成・読み込み・更新）。
+ *   - Phase 4-B：回答者用の匿名認証と、回答（events/{eventId}/responses/{uid}）の保存・一覧の読み込み。
+ *     回答者用は、別名の Firebase App（'respondent'）と、それ専用の Auth・Firestore を使う。
+ *     イベント管理用（既定の App の Google 認証）とは状態を共有しない。
  *   - DOM（画面）は操作しない。画面に出す日本語の文言は app.js が決める（ここではエラーの分類だけを返す）。
  *   - Firebase 公式 CDN（gstatic）からの SDK の読み込みは、このファイルの中だけで行う。
  *     app.js はこのファイルを動的 import() で読み込む（SDK を読み込めなくても app.js の画面は動く。Q7）。
@@ -11,9 +14,10 @@
  */
 import { initializeApp, SDK_VERSION }
   from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
+  initializeAuth, browserLocalPersistence, signInAnonymously }
   from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { getFirestore, collection, doc, setDoc, updateDoc, getDocFromServer, serverTimestamp }
+import { getFirestore, collection, doc, setDoc, updateDoc, getDocFromServer, getDocsFromServer, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 export const EXPECTED_SDK_VERSION = '13.4.0';
@@ -42,6 +46,15 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
+/*
+ * 回答者用（Phase 4-B）：別名の App と、独立した Auth・Firestore。
+ * Auth は initializeAuth で最初から LOCAL（localStorage）を指定して作る。
+ * getAuth＋setPersistence の組み合わせは、複数タブの同期が壊れたため使わない（2026-12-08 の検証結果）。
+ */
+const respondentApp = initializeApp(firebaseConfig, 'respondent');
+const respondentAuth = initializeAuth(respondentApp, { persistence: browserLocalPersistence });
+const respondentDb = getFirestore(respondentApp);
 
 /** イベントの内容7項目。これ以外の値は送らない。 */
 const CONTENT_KEYS = ['title', 'date', 'time', 'place', 'organizer', 'target', 'messageId'];
@@ -92,6 +105,14 @@ function classify(err) {
 }
 
 function rethrow(err) {
+  throw classify(err);
+}
+
+/** makeError で作ったエラー（kind あり）はそのまま、それ以外は分類してから投げ直す。 */
+function rethrowKeepKind(err) {
+  if (err && typeof err.kind === 'string') {
+    throw err;
+  }
   throw classify(err);
 }
 
@@ -198,4 +219,197 @@ export function checkEventSaved(eventId, ownerUid) {
     }
     return { status: 'not-mine' };
   });
+}
+
+/* ============================================================
+ * 回答（Phase 4-B）：回答者用の匿名認証と、回答の保存・一覧
+ * ------------------------------------------------------------
+ * 回答の保存は、次の手順で本人確認をしてから行う（2026-12-08 の検証で採用候補とした手順を、必要最小限にしたもの）。
+ *   1. Web Locks で、同じブラウザのタブ間で1つずつ処理する（使えない場合は保存しない）
+ *   2. localStorage の読み書きテスト（使えない場合は保存しない）
+ *   3. 回答者用 Auth の初期化（保存済みの匿名ユーザーの復元）を待つ
+ *   4. このブラウザで以前に使った UID の目印があり、現在のユーザーと違う場合は、
+ *      ほかのタブからの同期を最長5秒待つ（そろわなければ保存しない）
+ *   5. ユーザーがいなければ匿名でサインインする（エラーなら保存しない。エラー後にメモリに残ったユーザーは使わない）
+ *   6. 目印（UID だけ）を書く
+ *   7. 書き込みの直前に、回答者用 Auth の現在の UID と書き込み先の UID が一致することを確かめる
+ * ブラウザの強制終了の直後など、ブラウザ側で保存内容が失われる場合は、アプリでは検出・防止できない（仕様上の制約）。
+ * ============================================================ */
+
+/** 回答値（画面の「参加する／参加しない／未定」） */
+export const ANSWERS = ['attending', 'not_attending', 'undecided'];
+
+const RESPONDENT_LOCK = 'kyosei-respondent-auth';
+const RESPONDENT_MARKER_KEY = 'kyosei:respondentUid:v1';
+const RESPONDENT_PROBE_KEY = 'kyosei:storageProbe';
+const RESPONDENT_SYNC_WAIT_MS = 5000;
+
+/** 匿名サインインでエラーになった後、メモリ上だけのユーザーが残った場合に true（再読み込みまで保存しない） */
+let respondentBroken = false;
+
+function storageWorks() {
+  try {
+    localStorage.setItem(RESPONDENT_PROBE_KEY, '1');
+    const ok = localStorage.getItem(RESPONDENT_PROBE_KEY) === '1';
+    localStorage.removeItem(RESPONDENT_PROBE_KEY);
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+function readMarker() {
+  try {
+    return localStorage.getItem(RESPONDENT_MARKER_KEY);
+  } catch (e) {
+    return null;
+  }
+}
+
+/** 回答者用 Auth の現在のユーザーが uid になるまで、最長 ms ミリ秒待つ。 */
+function waitForRespondentUid(uid, ms) {
+  return new Promise(function (resolve) {
+    let done = false;
+    let unsubscribe = null;
+    const finish = function (ok) {
+      if (done) {
+        return;
+      }
+      done = true;
+      clearTimeout(timer);
+      if (unsubscribe) {
+        unsubscribe();
+      }
+      resolve(ok);
+    };
+    const timer = setTimeout(function () {
+      finish(false);
+    }, ms);
+    unsubscribe = onAuthStateChanged(respondentAuth, function (user) {
+      if (user && user.uid === uid) {
+        finish(true);
+      }
+    });
+    if (done && unsubscribe) {
+      unsubscribe();
+    }
+  });
+}
+
+/** 上の手順 2〜6。ロックを持った状態で呼ぶ。戻り値は回答者の UID。 */
+async function ensureRespondent() {
+  if (respondentBroken || !storageWorks()) {
+    throw makeError('respondent-storage');
+  }
+  await respondentAuth.authStateReady();
+
+  const marker = readMarker();
+  let user = respondentAuth.currentUser;
+  if (marker && (!user || user.uid !== marker)) {
+    const synced = await waitForRespondentUid(marker, RESPONDENT_SYNC_WAIT_MS);
+    if (!synced) {
+      throw makeError('respondent-lost');
+    }
+    user = respondentAuth.currentUser;
+  }
+
+  if (!user) {
+    try {
+      const credential = await signInAnonymously(respondentAuth);
+      user = credential.user;
+    } catch (err) {
+      if (respondentAuth.currentUser) {
+        // 保存に失敗したユーザーがメモリにだけ残っている。再読み込みで消えるため、このページでは使わない
+        respondentBroken = true;
+        throw makeError('respondent-storage', err && err.code);
+      }
+      throw classify(err);
+    }
+  }
+  if (!user || !user.isAnonymous) {
+    throw makeError('respondent-mismatch');
+  }
+
+  if (marker !== user.uid) {
+    try {
+      localStorage.setItem(RESPONDENT_MARKER_KEY, user.uid);
+    } catch (e) {
+      throw makeError('respondent-storage');
+    }
+    if (readMarker() !== user.uid) {
+      throw makeError('respondent-storage');
+    }
+  }
+  return user.uid;
+}
+
+/**
+ * このブラウザの回答者 UID の変化を監視する。callback(uid | null)。
+ * 匿名ユーザー以外は回答者として扱わない。サインインはしない（閲覧だけの人に匿名アカウントを作らない）。
+ */
+export function watchRespondent(callback) {
+  return onAuthStateChanged(respondentAuth, function (user) {
+    callback(user && user.isAnonymous ? user.uid : null);
+  });
+}
+
+/**
+ * 回答一覧をサーバーから読む（URL を知っている人なら、ログインなしで読める）。
+ * 戻り値：[{ uid, name, answer, comment, createdAt, updatedAt }]（形式が正しくないものは除く）
+ */
+export function loadResponses(eventId) {
+  return getDocsFromServer(collection(respondentDb, 'events', eventId, 'responses')).then(function (snap) {
+    const list = [];
+    snap.forEach(function (d) {
+      const data = d.data();
+      if (!data || typeof data.name !== 'string' || ANSWERS.indexOf(data.answer) === -1) {
+        return;
+      }
+      list.push({
+        uid: d.id,
+        name: data.name,
+        answer: data.answer,
+        comment: typeof data.comment === 'string' ? data.comment : '',
+        createdAt: data.createdAt && typeof data.createdAt.toMillis === 'function' ? data.createdAt.toMillis() : 0,
+        updatedAt: data.updatedAt && typeof data.updatedAt.toMillis === 'function' ? data.updatedAt.toMillis() : 0
+      });
+    });
+    return list;
+  }, rethrow);
+}
+
+/**
+ * 自分の回答を保存する（なければ新規登録、あれば変更）。
+ * input：{ name, answer, comment }（画面側で検証済みの値）
+ * 戻り値：{ uid, created }
+ */
+export function saveResponse(eventId, input) {
+  if (typeof navigator === 'undefined' || !navigator.locks || typeof navigator.locks.request !== 'function') {
+    return Promise.reject(makeError('respondent-unsupported'));
+  }
+  return navigator.locks.request(RESPONDENT_LOCK, async function () {
+    const uid = await ensureRespondent();
+    const ref = doc(respondentDb, 'events', eventId, 'responses', uid);
+    const snap = await getDocFromServer(ref);
+
+    // 書き込みの直前に、回答者用 Auth の現在の UID と書き込み先が一致することを確かめる
+    const user = respondentAuth.currentUser;
+    if (!user || !user.isAnonymous || user.uid !== uid) {
+      throw makeError('respondent-mismatch');
+    }
+
+    const data = {
+      name: input.name,
+      answer: input.answer,
+      comment: input.comment,
+      updatedAt: serverTimestamp()
+    };
+    if (snap.exists()) {
+      await updateDoc(ref, data);
+      return { uid: uid, created: false };
+    }
+    data.createdAt = serverTimestamp();
+    await setDoc(ref, data);
+    return { uid: uid, created: true };
+  }).catch(rethrowKeepKind);
 }
