@@ -18,7 +18,7 @@
     - 確認・完了・閲覧画面の内容は、data-field / data-row を目印に app.js が表示する（textContent のみ）。
     - イベントは Firebase（Cloud Firestore）に保存する。Firebase との通信は firebase-service.js が行う。
     - Phase 4-B：閲覧画面に出欠の回答フォーム・回答一覧・公開範囲の説明を追加（回答者は匿名認証）。
-    - メッセージの画面表示名称は未決定。仮表記箇所には data-label="message" を付けている。
+    - メッセージの画面表示名称は「主催者からのお言葉」（2026-12-12 改善01-A で決定）。表示箇所には data-label="message" を付けている。
   -->
   <header class="site-header">
     <div class="container">
@@ -73,7 +73,7 @@
           <li>主催者がイベントの日時を決めて、URLで共有します。</li>
           <li>日程調整はしません。日時は主催者が決めます。</li>
           <li>受け取った人はURLを開いて見るだけ。出欠（参加する／参加しない／未定）を回答することもできます。ログインやアプリのインストールは不要です（発令する人は Google アカウントでのログインが必要です）。</li>
-          <li>欠席した人に向けて、「参加しなかったら、こうだぞ」という笑える冗談のメッセージ（ネコ・お菓子・応援など）を定型文から選んで添えられます。</li>
+          <li>欠席した人に向けて、「主催者からのお言葉」（泣く子も黙る脅迫文。もちろん冗談で、中身はネコ・お菓子・応援など）を定型文から選んで添えられます。</li>
         </ul>
       </details>
 
@@ -148,8 +148,8 @@
         </div>
 
         <fieldset class="field fieldset">
-          <legend><span data-label="message">【名称未定】</span> <span class="tag tag-required">必須</span></legend>
-          <p class="help">欠席した人へのメッセージを、下の定型文から1つ選んでください。自由入力はできません。</p>
+          <legend><span data-label="message">主催者からのお言葉</span> <span class="tag tag-required">必須</span></legend>
+          <p class="help">欠席した人への泣く子も黙る脅迫文を、下の定型文から1つ選んでください。</p>
           <p class="error" id="f-messageId-error" hidden></p>
           <div class="choices">
             <label class="choice"><input type="radio" name="messageId" value="1" checked><span>参加しなかったら、あなたの席にネコのぬいぐるみを座らせて、代わりに出席させるぞ。</span></label>
@@ -181,7 +181,7 @@
           <div data-row="place"><dt>場所</dt><dd data-field="place"></dd></div>
           <div data-row="organizer"><dt>主催者</dt><dd data-field="organizer"></dd></div>
           <div data-row="target"><dt>対象者</dt><dd data-field="target"></dd></div>
-          <div><dt><span data-label="message">【名称未定】</span></dt><dd data-field="message"></dd></div>
+          <div><dt><span data-label="message">主催者からのお言葉</span></dt><dd data-field="message"></dd></div>
         </dl>
       </div>
 
@@ -242,7 +242,7 @@
           <div data-row="place"><dt>場所</dt><dd data-field="place"></dd></div>
           <div data-row="organizer"><dt>主催者</dt><dd data-field="organizer"></dd></div>
           <div data-row="target"><dt>対象者</dt><dd data-field="target"></dd></div>
-          <div><dt><span data-label="message">【名称未定】</span></dt><dd data-field="message"></dd></div>
+          <div><dt><span data-label="message">主催者からのお言葉</span></dt><dd data-field="message"></dd></div>
         </dl>
       </div>
 
@@ -293,7 +293,7 @@
         </div>
 
         <div class="card message-card">
-          <h2><span data-label="message">【名称未定】</span></h2>
+          <h2><span data-label="message">主催者からのお言葉</span></h2>
           <p class="message-text" data-field="message"></p>
         </div>
 
