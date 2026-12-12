@@ -1267,11 +1267,6 @@ input[aria-invalid="true"] {
   margin-top: 16px;
 }
 
-/* ---------- 回答の公開範囲（常時表示・折りたたまない） ---------- */
-#response-privacy {
-  border-left: 5px solid var(--c-info);
-}
-
 /* ---------- 回答一覧（Phase 4-B） ---------- */
 .response-summary {
   font-weight: 700;
