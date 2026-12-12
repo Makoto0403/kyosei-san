@@ -354,26 +354,27 @@ main.container {
   margin: 0 auto;
 }
 
-/* 2026-12-13 改善05：ロゴ直下のキャッチコピー「空いてる日じゃない、空ける日だ。」
-   ロゴの「厚み」と同じ濃い青（--c-logo-deep。白文字 約5.7:1）の小さな札を、ロゴの下端から下げる。ロゴ本体（SVG）は変えない。
-   右下の「強制決定」ハンコ（ロゴの右端から約44px分）に重ならないよう、ロゴと同じ幅のうち右側をあけた範囲の中央に置く。1行で折り返さない。 */
+/* 2026-12-13 改善05：ロゴ直下のキャッチコピー「空いてる日じゃない、空ける日だ。」ロゴ本体（SVG）は変えない。
+   右下の「強制決定」ハンコ（ロゴの右端から約44px分）に重ならないよう、ロゴと同じ幅のうち右側をあけた範囲の中央に置く。1行で折り返さない。
+   2026-12-13 改善05 E案：独立した札にせず、ロゴの添え書きとして置く。地はロゴの板と同じ --c-logo（#1a8fcf。帯と同色なので札の形は見えない）、
+   文字はロゴの文字と同じ白（#fff）。影・枠線はつけない。文字の大きさは従来どおり（320px で 約11.4px、375px 以上で 12.8px）。 */
 .hero-catch {
   max-width: 280px;
-  margin: 0 auto;
+  margin: 3px auto 0;
   padding-right: 44px;
   line-height: 1;
 }
 
 .hero-catch > span {
   display: inline-block;
-  padding: 3px 8px 4px;
-  border-radius: 0 0 8px 8px;
-  background: var(--c-logo-deep);
+  padding: 2px 0 0;
+  border-radius: 0;
+  background: var(--c-logo);
   color: #fff;
   font-size: clamp(0.7rem, calc((100vw - 58px) / 23), 0.8rem);
   font-weight: 700;
   line-height: 1.3;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.1em;
   white-space: nowrap;
 }
 
