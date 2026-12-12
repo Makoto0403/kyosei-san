@@ -324,13 +324,15 @@ main.container {
 /* 2026-12-12 改善01：iPhone（320〜414px）で自然な2行に収まるよう、左右の余白・文字間を少し詰め、
    文字サイズを画面幅に合わせて変える（1行に16文字＋余裕が入る大きさ。上限は従来の 1.02rem）。
    折り返しは語のまとまり（span）の間だけ。対応ブラウザでは行の長さをそろえる（text-wrap: balance）。 */
+/* 2026-12-13 改善05：文面が33文字（長い方の行は18文字）になったため、1行に18文字（文字間込み 約19.1文字分）が入るよう
+   割る数を 18→19.2 に変更。下限 0.85rem・上限 1.02rem は従来どおり（320px でも 2行に収まる）。 */
 .hero-tyrant .hero-kicker {
   display: block;
   margin: -16px -16px 14px;
   padding: 12px 12px 20px;
   font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", YuMincho,
     "BIZ UDPMincho", "Noto Serif JP", serif;
-  font-size: clamp(0.85rem, calc((100vw - 58px) / 18), 1.02rem);
+  font-size: clamp(0.85rem, calc((100vw - 58px) / 19.2), 1.02rem);
   font-weight: 600;
   line-height: 1.6;
   letter-spacing: 0.06em;
@@ -350,6 +352,29 @@ main.container {
   position: relative;
   max-width: 280px;
   margin: 0 auto;
+}
+
+/* 2026-12-13 改善05：ロゴ直下のキャッチコピー「空いてる日じゃない、空ける日だ。」
+   ロゴの「厚み」と同じ濃い青（--c-logo-deep。白文字 約5.7:1）の小さな札を、ロゴの下端から下げる。ロゴ本体（SVG）は変えない。
+   右下の「強制決定」ハンコ（ロゴの右端から約44px分）に重ならないよう、ロゴと同じ幅のうち右側をあけた範囲の中央に置く。1行で折り返さない。 */
+.hero-catch {
+  max-width: 280px;
+  margin: 0 auto;
+  padding-right: 44px;
+  line-height: 1;
+}
+
+.hero-catch > span {
+  display: inline-block;
+  padding: 3px 8px 4px;
+  border-radius: 0 0 8px 8px;
+  background: var(--c-logo-deep);
+  color: #fff;
+  font-size: clamp(0.7rem, calc((100vw - 58px) / 23), 0.8rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .hero-body {
@@ -977,14 +1002,17 @@ input[aria-invalid="true"] {
    帯（濃い青・白文字）に「調整しないアプリ、またの名を『強制さん』より、イベントが一方的に発令されました。」のみ。
    「強制さん」だけ1.5倍（r5 2026-12-12：太字だとつぶれるため通常の太さ 400。強調は大きさのみ）。スマホでは『強制さん』の直後で改行して2行（1行目 約22文字分／2行目 20文字）。
    各行が折り返さないよう、文字の大きさを画面幅に合わせる：使える幅（画面幅−58px）÷23.5（上限 1rem）。
-   さらに狭い画面では、各行の中の語のまとまり（span）単位で折り返す */
+   さらに狭い画面では、各行の中の語のまとまり（span）単位で折り返す
+   2026-12-13 改善05：文面を「調整しない日程調整アプリ、強制さんより、イベントが発令されました。」に変更（CSS は変更なし）。
+   従来どおり「強制さん」の直後で改行：1行目「調整しない日程調整アプリ、強制さん」（約19文字分）／2行目「より、イベントが発令されました。」（16文字）。
+   1行目が短くなった分、スマホで読みやすいよう割る数を 23.5→20.5 に変更（320px で 約11px→約12.8px。上限 1rem は同じ）。 */
 .event-hero-simple .event-band {
   border-bottom: 0;
   padding: 14px 12px;
 }
 
 .event-hero-simple .event-kicker {
-  font-size: clamp(0.68rem, calc((100vw - 58px) / 23.5), 1rem);
+  font-size: clamp(0.68rem, calc((100vw - 58px) / 20.5), 1rem);
   font-weight: 700;
   line-height: 1.6;
   letter-spacing: 0.02em;
