@@ -39,8 +39,9 @@
       <!-- 2026-12-11 A案（全日ハンコ）デザイン：ロゴの前に暴君アプリの口上、ロゴの横に「強制決定」のハンコ -->
       <div class="hero hero-tyrant">
         <div class="hero-band">
-          <!-- 2026-12-11 r2：口上は帯の青になじむ濃い青の地に、明朝体で重々しく。語のまとまりごとに折り返す -->
-          <p class="hero-kicker"><span>調整をゆるさない、</span><span>一方的に予定を送りつける</span><span>暴君アプリ、</span><span>その名も</span></p>
+          <!-- 2026-12-11 r2：口上は帯の青になじむ濃い青の地に、明朝体で重々しく。語のまとまりごとに折り返す
+               2026-12-12 改善01：スマホ（320〜414px）で自然な2行になるよう、語のまとまりを細かくし、文字サイズを画面幅に合わせる（強制改行はしない） -->
+          <p class="hero-kicker"><span>調整をゆるさない、</span><span>一方的に</span><span>予定を</span><span>送りつける</span><span>暴君アプリ、</span><span>その名も</span></p>
           <div class="hero-logo-wrap">
             <h1 id="h-top" tabindex="-1"><img class="hero-logo" src="assets/logo-top.svg" alt="強制さん" width="280" height="86"></h1>
             <span class="stamp stamp-hero" role="img" aria-label="強制決定"><span aria-hidden="true">強</span><span aria-hidden="true">制</span><span aria-hidden="true">決</span><span aria-hidden="true">定</span></span>
@@ -65,22 +66,23 @@
         <p>「強制」はただの冗談です。参加しなくても、不利益や責めはいっさいありません。</p>
       </div>
 
-      <div class="card">
-        <h2>どんなアプリ？</h2>
+      <!-- 2026-12-12 改善01：説明は折りたたみ（details/summary）。初期状態は閉じる -->
+      <details class="card collapsible">
+        <summary><h2>どんなアプリ？</h2></summary>
         <ul class="list">
           <li>主催者がイベントの日時を決めて、URLで共有します。</li>
           <li>日程調整はしません。日時は主催者が決めます。</li>
           <li>受け取った人はURLを開いて見るだけ。出欠（参加する／参加しない／未定）を回答することもできます。ログインやアプリのインストールは不要です（発令する人は Google アカウントでのログインが必要です）。</li>
-          <li>欠席した人に向けて、ネコ写真やお菓子紹介など、相手が喜ぶ軽いメッセージを定型文から選んで添えられます。</li>
+          <li>欠席した人に向けて、「参加しなかったら、こうだぞ」という笑える冗談のメッセージ（ネコ・お菓子・応援など）を定型文から選んで添えられます。</li>
         </ul>
-      </div>
+      </details>
 
       <div class="actions">
         <button type="button" class="btn btn-primary" data-action="new-event">イベントを作成する</button>
       </div>
 
-      <div class="card card-muted">
-        <h2>利用上の注意</h2>
+      <details class="card card-muted collapsible">
+        <summary><h2>利用上の注意</h2></summary>
         <ul class="list">
           <li>相手が参加を断っても、不利益を与えないでください。</li>
           <li>職場などの立場や上下関係を利用して、参加を強要しないでください。</li>
@@ -88,7 +90,7 @@
           <li>イベントの内容は Firebase（Google 提供のサービス）に保存され、URL にはイベントの番号（ID）だけが入ります。URL を知っている人は誰でも、内容と、発令した人の識別番号（Firebase UID）を見られますが、編集はできません。</li>
           <li>発令したイベントは、現時点ではあとから削除・無効化できません。有効期限もありません。</li>
         </ul>
-      </div>
+      </details>
     </section>
 
     <!-- ========== 画面2：イベント作成 ========== -->
@@ -150,12 +152,12 @@
           <p class="help">欠席した人へのメッセージを、下の定型文から1つ選んでください。自由入力はできません。</p>
           <p class="error" id="f-messageId-error" hidden></p>
           <div class="choices">
-            <label class="choice"><input type="radio" name="messageId" value="1" checked><span>欠席したら、かわいいネコの写真を送るぞ。</span></label>
-            <label class="choice"><input type="radio" name="messageId" value="2"><span>欠席したら、おすすめのお菓子を紹介するぞ。</span></label>
-            <label class="choice"><input type="radio" name="messageId" value="3"><span>欠席したら、謎の応援メッセージを送るぞ。</span></label>
-            <label class="choice"><input type="radio" name="messageId" value="4"><span>欠席したら、かわいい動物動画をお届けするぞ。</span></label>
-            <label class="choice"><input type="radio" name="messageId" value="5"><span>欠席したら、あなたの幸運を祈る呪文を送るぞ。</span></label>
-            <label class="choice"><input type="radio" name="messageId" value="6"><span>欠席したら、次回会ったときに笑顔で迎えるぞ。</span></label>
+            <label class="choice"><input type="radio" name="messageId" value="1" checked><span>参加しなかったら、あなたの席にネコのぬいぐるみを座らせて、代わりに出席させるぞ。</span></label>
+            <label class="choice"><input type="radio" name="messageId" value="2"><span>参加しなかったら、おすすめのお菓子を、熱すぎる紹介文つきで教えてしまうぞ。</span></label>
+            <label class="choice"><input type="radio" name="messageId" value="3"><span>参加しなかったら、謎の応援メッセージを、遠くから全力で送りつけるぞ。</span></label>
+            <label class="choice"><input type="radio" name="messageId" value="4"><span>参加しなかったら、かわいい動物動画を、ちょうど3本だけお届けするぞ。</span></label>
+            <label class="choice"><input type="radio" name="messageId" value="5"><span>参加しなかったら、あなたの幸運を祈る呪文を、こっそりとなえておくぞ。</span></label>
+            <label class="choice"><input type="radio" name="messageId" value="6"><span>参加しなかったら、次に会ったとき、満面の笑顔で「会いたかった」と言うぞ。</span></label>
           </div>
         </fieldset>
 
@@ -368,14 +370,15 @@
     <section id="screen-login" class="screen" aria-labelledby="h-login" hidden>
       <h1 id="h-login" tabindex="-1">発令にはログインが必要です</h1>
 
-      <div class="card">
+      <details class="card collapsible">
+        <summary><h2>ログインとデータの扱い</h2></summary>
         <ul class="list">
           <li>イベントを発令するには、Googleアカウントでのログインが必要です。イベントを見るだけならログインは不要です。</li>
           <li>発令すると、イベントの内容（イベント名・日時・場所・主催者名・対象者・メッセージの番号）と、発令した人を識別する番号（Firebase UID）が、Google が提供する Firebase のデータベース（Firestore）に保存されます。</li>
           <li>Googleログインで取得した表示名は、画面上部の表示にだけ使います。Firestore のイベントデータには、メールアドレス・表示名・写真を保存しません。</li>
           <li>共有URLを知っている人は、イベントの内容に加えて、この識別番号（Firebase UID）もデータとして取得できます（画面には表示しません）。識別番号はパスワードではなく、これだけであなたのアカウントにログインしたり、イベントを編集したりすることはできません。</li>
         </ul>
-      </div>
+      </details>
 
       <div class="op-status" id="login-status" aria-live="polite" hidden></div>
 

@@ -321,16 +321,20 @@ main.container {
 
 /* 口上：帯の水色と同じ系統の濃い青の地に、明朝体の白文字（映画の予告編のナレーション風）。
    文字の載る部分は --c-logo-deep（白文字で 約5.7:1）。下端の余白だけ帯の水色へグラデーションでなじませる。 */
+/* 2026-12-12 改善01：iPhone（320〜414px）で自然な2行に収まるよう、左右の余白・文字間を少し詰め、
+   文字サイズを画面幅に合わせて変える（1行に16文字＋余裕が入る大きさ。上限は従来の 1.02rem）。
+   折り返しは語のまとまり（span）の間だけ。対応ブラウザでは行の長さをそろえる（text-wrap: balance）。 */
 .hero-tyrant .hero-kicker {
   display: block;
   margin: -16px -16px 14px;
-  padding: 12px 16px 20px;
+  padding: 12px 12px 20px;
   font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", YuMincho,
     "BIZ UDPMincho", "Noto Serif JP", serif;
-  font-size: 1.02rem;
+  font-size: clamp(0.85rem, calc((100vw - 58px) / 18), 1.02rem);
   font-weight: 600;
-  line-height: 1.7;
-  letter-spacing: 0.12em;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  text-wrap: balance;
   color: #f4f9fd;
   background: linear-gradient(to bottom, var(--c-logo-deep) calc(100% - 10px), var(--c-logo));
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
@@ -442,6 +446,75 @@ main.container {
 .card > h2 {
   padding-left: 10px;
   border-left: 4px solid var(--c-logo);
+}
+
+/* ---------- 折りたたみ式の説明（2026-12-12 改善01。details/summary） ----------
+   見出し（summary）を押すと開閉する。右端の「＋／−」と下線の有無で開閉状態が分かる。
+   キーボード（Tab で移動、Enter／Space で開閉）と読み上げは、details/summary の標準動作をそのまま使う。 */
+.collapsible {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.collapsible > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius-sm);
+}
+
+.collapsible > summary::-webkit-details-marker {
+  display: none;
+}
+
+.collapsible > summary h2 {
+  flex: 1;
+  margin-bottom: 0;
+  padding-left: 10px;
+  border-left: 4px solid var(--c-logo);
+}
+
+/* 開閉の目印：丸の中の「＋」（閉）／「−」（開） */
+.collapsible > summary::after {
+  content: "+";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--c-primary);
+  border-radius: 50%;
+  color: var(--c-primary);
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.collapsible[open] > summary::after {
+  content: "−";
+}
+
+.collapsible > summary:hover h2 {
+  color: var(--c-primary);
+}
+
+.collapsible > summary:focus-visible {
+  outline: 3px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+.collapsible[open] > summary {
+  border-bottom: 1px solid var(--c-border);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.collapsible[open] {
+  padding-bottom: 18px;
 }
 
 .list {
@@ -1066,6 +1139,15 @@ input[aria-invalid="true"] {
   .card,
   .safety {
     padding: 22px 24px;
+  }
+
+  .collapsible {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .collapsible[open] {
+    padding-bottom: 22px;
   }
 }
 

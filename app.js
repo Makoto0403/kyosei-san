@@ -627,6 +627,42 @@ checks.forEach(function (c) {
 });
 updateIssueButton();
 
+function allSafetyChecked() {
+  return checks.length > 0 && checks.every(function (c) { return c.checked; });
+}
+
+/* ------------------------------------------------------------
+ * 安全確認の一時的な引き継ぎ（2026-12-12 改善01）
+ * 未ログインで3項目すべて確認して「発令する」を押した場合だけ、確認済みの記録を作り、
+ * Google ログインに成功したら、確認をやり直させずにそのまま発令へ進む。
+ *   - 記録はこのページの変数（メモリ）だけに置く。sessionStorage・localStorage・URL には書かない。
+ *     ログインはポップアップ方式でページが切り替わらないため、メモリで足りる。
+ *     メモリなら、再読み込み・新しいタブ・タブの複製・別のブラウザには引き継がれない。
+ *   - 確認した時点のイベント内容（currentEvent のオブジェクトそのもの）とイベントIDに結びつける。内容が変われば無効。
+ *   - 有効期限は10分。ログインに成功して使った時点で消す。ログインの失敗・キャンセルでは消さない（再試行できる）。
+ *   - 「確認画面に戻る」・新規作成・編集・内容確認のやり直し・他の画面への移動では消す。
+ *   - ログイン後の発令は、通常と同じ issueEvent()（ログイン状態・所有者の確認、Firestore Rules による権限確認）を通る。
+ * ------------------------------------------------------------ */
+var SAFETY_ACK_TTL_MS = 10 * 60 * 1000;
+var safetyAck = null;   // { event, eventId, expiresAt }
+
+function saveSafetyAck() {
+  safetyAck = allSafetyChecked() && currentEvent
+    ? { event: currentEvent, eventId: currentEventId, expiresAt: Date.now() + SAFETY_ACK_TTL_MS }
+    : null;
+}
+
+function clearSafetyAck() {
+  safetyAck = null;
+}
+
+/** 引き継ぎの記録が今のイベントに対して有効なら true を返し、記録を消す（1回だけ使える）。 */
+function takeSafetyAck() {
+  var ack = safetyAck;
+  safetyAck = null;
+  return !!ack && !!currentEvent && ack.event === currentEvent && ack.eventId === currentEventId && Date.now() <= ack.expiresAt;
+}
+
 /** 確認画面に入るときの状態表示（結果不明のときは、その案内を出し直す）。 */
 function renderConfirmStatusOnEnter() {
   if (saveSession && saveSession.state === 'UNKNOWN') {
@@ -763,7 +799,8 @@ function setSessionState(s, state, kind, text, actions) {
 
 /** 「発令する」 */
 function issueEvent() {
-  if (isBusy() || !currentEvent) {
+  // 安全確認3項目がそろっていなければ発令しない（ボタンの無効化に加えた二重の確認）
+  if (isBusy() || !currentEvent || !allSafetyChecked()) {
     return;
   }
   preparing = true;
@@ -788,6 +825,7 @@ function issueEvent() {
         return;
       }
       if (!currentUser) {
+        saveSafetyAck();   // 3項目確認済みの記録（ログイン成功後に1回だけ使う）
         showLogin();
         return;
       }
@@ -1208,6 +1246,7 @@ function handleHash(initial) {
   if (hash.indexOf('#event=') !== 0) {
     return; // 起動時はトップのまま。hashchange 時は表示中の画面を変えない
   }
+  clearSafetyAck();   // 共有URLでほかのイベントへ移ったら、安全確認の引き継ぎは使わない（改善01）
   var id = hash.slice('#event='.length);
   if (!EVENT_ID_PATTERN.test(id)) {
     // Firestore にアクセスせずにエラー（hash は残す）
@@ -1597,8 +1636,10 @@ function showLogin() {
   showScreen('screen-login');
 }
 
-/** 確認画面へ戻る（ログイン後・ログインせずに戻る場合とも、安全確認3項目をリセット。Q2・G2）。 */
+/** 確認画面へ戻る（ログイン後・ログインせずに戻る場合とも、安全確認3項目をリセット。Q2・G2）。
+ *  ただし、未ログインで3項目を確認済みのままログインに成功した場合は、loginButton の処理で引き継ぐ（改善01）。 */
 function backToConfirm(message) {
+  clearSafetyAck();
   resetSafetyChecks();
   showScreen('screen-confirm');
   renderConfirmStatusOnEnter();
@@ -1620,8 +1661,22 @@ loginButton.addEventListener('click', function () {
     onAuthChanged(user);
     var fixedOwner = saveSession ? saveSession.ownerUid : (currentEventId !== null ? currentOwnerUid : null);
     if (fixedOwner && user && user.uid !== fixedOwner) {
-      backToConfirm(null);
+      backToConfirm(null);   // 引き継ぎの記録も消す
       setStatus(confirmStatus, 'error', messageFor('owner-mismatch'));
+      return;
+    }
+    // 改善01：ログイン前に3項目すべて確認済みなら、確認をやり直させずに、そのまま発令へ進む。
+    // チェック欄は確認済みのまま表示し、発令は通常どおり issueEvent()（ログイン状態・所有者・権限の確認）を通す。
+    // 失敗した場合は確認画面にエラーが表示され、チェック済みのまま「発令する」で再試行できる。
+    if (user && takeSafetyAck()) {
+      checks.forEach(function (c) {
+        c.checked = true;
+      });
+      updateIssueButton();
+      showScreen('screen-confirm');
+      renderConfirmStatusOnEnter();
+      setStatus(confirmStatus, 'info', 'ログインしました。発令しています…');
+      issueEvent();
       return;
     }
     backToConfirm('ログインしました。内容を確認して、もう一度『発令する』を押してください。');
@@ -1657,6 +1712,7 @@ function startNewEvent() {
   currentEventId = null;
   currentOwnerUid = null;
   saveSession = null;   // 作成途中の保存状態は破棄（遅れて届いた古い結果は sid の確認で無視される）
+  clearSafetyAck();
   updateState = null;
   ++updateAttempt;
   updateIssueButton();
@@ -1672,6 +1728,7 @@ function startEdit() {
   if (!currentEvent || !currentUser || currentUser.uid !== currentOwnerUid) {
     return;
   }
+  clearSafetyAck();
   fillForm(currentEvent);
   showScreen('screen-create');
 }
@@ -1689,6 +1746,7 @@ function goToConfirm() {
   }
 
   clearErrors();
+  clearSafetyAck();
   currentEvent = buildEventFromForm(values);
   renderEvent(currentEvent);
   resetSafetyChecks();
@@ -1733,6 +1791,7 @@ document.addEventListener('click', function (event) {
   }
   event.preventDefault();
   var targetId = trigger.getAttribute('data-goto');
+  clearSafetyAck();   // ログイン画面から離れたら、安全確認の引き継ぎは使わない（改善01）
   showScreen(targetId);
   if (targetId === 'screen-confirm') {
     renderConfirmStatusOnEnter();
